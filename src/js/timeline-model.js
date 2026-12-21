@@ -39,3 +39,9 @@ export function snapClipBounds(clip,operation,edges,threshold,total,limits={}){
  else {for(const edge of candidates){consider(edge-clip.start);consider(edge-clip.end);}if(best!==null){clip.start+=best;clip.end+=best;}}
  return best!==null;
 }
+
+// Convert a pointer position in the scrolled timeline to project time.
+export function timelineTimeFromClientX(clientX,viewportLeft,scrollLeft,origin,width,duration){
+ if(!Number.isFinite(width)||width<=0||!Number.isFinite(duration)||duration<=0)return 0;
+ return Math.max(0,Math.min(duration,((clientX-viewportLeft+scrollLeft-origin)/width)*duration));
+}
