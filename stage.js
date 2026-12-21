@@ -357,8 +357,9 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 async function mount(view,project,audio,playBtn,exportBtn,status){
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
-  view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
-  const world=document.createElement("div");world.className="cv-world";world.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
+  const frameBase=/^#[0-9a-f]{6}$/i.test(project.videoTheme?.palettes?.backgrounds?.base||"")?project.videoTheme.palettes.backgrounds.base:"#0c0f14";
+  view.style.cssText="position:relative;overflow:hidden;background:"+frameBase+";margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
+  const world=document.createElement("div");world.className="cv-world";world.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden;background:"+frameBase;view.appendChild(world);
   const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
   const A=await loadAssets();
   try{await Promise.all((project.script.segments||[]).map(seg=>{const src=seg.photo&&seg.photo.dataUrl;if(!src)return Promise.resolve();const im=new Image();im.src=src;return im.decode().catch(()=>{});}));}catch(_){}try{
