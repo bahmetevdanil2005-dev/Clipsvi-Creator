@@ -29,7 +29,8 @@ export function render(){
  const options=document.createElement('div');options.className='editor-options';options.append(root.querySelector('[data-format]').closest('label'),root.querySelector('[data-seconds]').closest('label'));options.insertAdjacentHTML('beforeend','<label class="editor-quality">Качество <select data-quality aria-label="Качество видео"><option value="720">720p</option></select></label><label class="editor-ad-toggle"><input type="checkbox" data-ad> Реклама</label>');promptLabel.append(options);promptLabel.insertAdjacentHTML('afterend','<textarea class="editor-ad" data-ad-text placeholder="Опишите рекламу" hidden></textarea>');
  root.querySelector('[data-ad]').addEventListener('change',e=>{root.querySelector('[data-ad-text]').hidden=!e.target.checked});
  const seconds=root.querySelector('[data-seconds]');[120,180,300].forEach(n=>seconds.add(new Option(n+' секунд',n)));
- layout.append(scriptPanel,controls);previewColumn.remove();
+ const sceneDetails=document.createElement('details');sceneDetails.className='editor-scene-details';sceneDetails.innerHTML='<summary>Сценарий и настройки сцен</summary>';sceneDetails.append(scriptPanel);timeline.after(sceneDetails);
+ const extra=document.createElement('details');extra.className='editor-extra';extra.innerHTML='<summary>Голос и дополнительные настройки</summary>';const extraContent=document.createElement('div');extraContent.className='editor-extra-content';extraContent.append(root.querySelector('[data-tone]').closest('label'),root.querySelector('.voice-picker'));extra.append(extraContent);controls.append(extra);layout.append(controls);previewColumn.remove();
  const $=s=>root.querySelector(s)||(s==="[data-editor]"?document.querySelector(".scene-editor-modal"):document.querySelector(".scene-editor-modal "+s));
  function setupCustomSelects(){
   root.querySelectorAll(".create-label select").forEach(select=>{
