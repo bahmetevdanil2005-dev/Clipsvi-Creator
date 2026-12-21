@@ -29,3 +29,13 @@ export function updateClipTiming(clip,operation,delta,total,minLength=.1){
  else {clip.start=Math.max(0,Math.min(total-length,start+delta));clip.end=clip.start+length;}
  return clip;
 }
+
+// Snap only when a nearby valid edge exists; movement keeps clip duration unchanged.
+export function snapClipBounds(clip,operation,edges,threshold,total,limits={}){
+ const minDuration=.1,minStart=Math.max(0,limits.minStart??0),maxEnd=Math.min(total,limits.maxEnd??total),candidates=(edges||[]).filter(Number.isFinite);let best=null;
+ const consider=(delta)=>{if(Math.abs(delta)>threshold)return;if(clip.start+delta<minStart-1e-8||clip.end+delta>maxEnd+1e-8)return;if(best===null||Math.abs(delta)<Math.abs(best))best=delta;};
+ if(operation==='left'){for(const edge of candidates){const delta=edge-clip.start;if(edge>=minStart&&edge<=clip.end-minDuration&&Math.abs(delta)<=threshold&&(best===null||Math.abs(delta)<Math.abs(best)))best=delta;}if(best!==null)clip.start+=best;}
+ else if(operation==='right'){for(const edge of candidates){const delta=edge-clip.end;if(edge<=maxEnd&&edge>=clip.start+minDuration&&Math.abs(delta)<=threshold&&(best===null||Math.abs(delta)<Math.abs(best)))best=delta;}if(best!==null)clip.end+=best;}
+ else {for(const edge of candidates){consider(edge-clip.start);consider(edge-clip.end);}if(best!==null){clip.start+=best;clip.end+=best;}}
+ return best!==null;
+}
