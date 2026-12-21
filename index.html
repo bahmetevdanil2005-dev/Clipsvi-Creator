@@ -239,6 +239,7 @@
 
     .brand-logo { display:block; width:190px; height:58px; object-fit:contain; }
     @media(max-width:600px){.brand-logo{width:150px;height:48px}}
+    .brand-logo-light{display:none} [data-theme="light"] .brand-logo-dark{display:none} [data-theme="light"] .brand-logo-light{display:block}
     .brand-wordmark:hover {
       opacity: 0.85;
     }
@@ -1927,7 +1928,7 @@
 
       <div class="header-center">
         <div class="brand-wordmark" aria-label="Clipsvi">
-          <img src="./assets/clipsvi-logo.png" alt="Clipsvi" class="brand-logo">
+          <img src="./assets/clipsvi-logo.png" alt="" class="brand-logo brand-logo-dark"><img src="./assets/clipsvi-logo-light.png" alt="" class="brand-logo brand-logo-light">
         </div>
       </div>
 
