@@ -6,3 +6,8 @@ export const loadDraft=()=>requestStore("drafts","readonly",s=>s.get("current"))
 export const saveProject=project=>requestStore("projects","readwrite",s=>s.put(project));
 export const listProjects=()=>requestStore("projects","readonly",s=>s.getAll());
 export const deleteProject=id=>requestStore("projects","readwrite",s=>s.delete(id));
+
+export const deleteDraft=()=>requestStore("drafts","readwrite",s=>s.delete("current"));
+export async function saveEditableProject(project){
+ const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction("projects","readwrite"),store=tx.objectStore("projects"),request=store.get(project.id);request.onsuccess=()=>store.put({...request.result,...project,video:request.result?.video||null});tx.oncomplete=()=>{db.close();resolve();};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||new Error("Не удалось сохранить проект"));};});
+}

@@ -1962,7 +1962,7 @@
         <div class="sidebar-footer">
           <div class="stage-pill">
             <span class="stage-pill-dot"></span>
-            <span data-i18n="stage_badge">Этап 1 · UI-система</span>
+            <span data-i18n="stage_badge">v0.0.2</span>
           </div>
         </div>
       </aside>
@@ -2163,7 +2163,7 @@
     const I18N = {
       ru: {
         nav_group: 'Студия',
-        stage_badge: 'Этап 1 · UI-система',
+        stage_badge: 'v0.0.2',
         account_name: 'Алексей Громов',
         account_plan: 'Pro Studio · Активна',
         settings_title: 'Настройки',
@@ -2203,7 +2203,7 @@
       },
       en: {
         nav_group: 'Studio',
-        stage_badge: 'Stage 1 · UI System',
+        stage_badge: 'v0.0.2',
         account_name: 'Alexey Gromov',
         account_plan: 'Pro Studio · Active',
         settings_title: 'Settings',
@@ -2253,11 +2253,7 @@
       extractedColors: ['#3b82f6', '#2563eb', '#0ea5e9', '#6366f1', '#14b8a6'],
       uploadedImageUrl: null,
       // Unique section states
-      projects: [
-        { id: 1, title: 'Запуск нового продукта AI', type: 'AI Video', duration: '00:45', date: 'Сегодня, 14:20', status: 'Готов' },
-        { id: 2, title: 'Подкаст: Нарезка #12 (Shorts)', type: 'Нарезка', duration: '00:58', date: 'Вчера, 19:05', status: 'Готов' },
-        { id: 3, title: 'Рекламный баннер — Осень', type: 'Баннер', duration: '00:15', date: '18 дек', status: 'Черновик' }
-      ],
+      projects: [],
       aiClips: [
         { id: 'v1', track: 'video', label: 'Сцена 1 · Город на закате', width: '44%' },
         { id: 'v2', track: 'video', label: 'Сцена 2 · Крупный план', width: '36%' }
@@ -2414,75 +2410,46 @@
       });
     }
 
+    let projectsLoaded = false, projectsLoading = false;
+    const projectStore = () => import('./src/js/project-store.js?v=projects-2');
+    const projectEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function refreshProjects() {
+      if (projectsLoading) return;
+      projectsLoading = true;
+      try { const store = await projectStore(); let projects = await store.listProjects(); const draft = await store.loadDraft(); if (draft && (draft.segments?.length || draft.prompt?.trim() || draft.mediaClips?.length) && !projects.some(p => p.id === draft.projectId)) { const id=draft.projectId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())), createdAt=draft.projectCreatedAt||Date.now(); const editableDraft={...draft,projectId:id,projectCreatedAt:createdAt}; await store.saveEditableProject({id,title:draft.title||draft.prompt?.trim().slice(0,80)||'Новый проект',createdAt,updatedAt:Date.now(),duration:draft.duration||draft.seconds,format:draft.format,editableDraft}); await store.saveDraft(editableDraft); projects=await store.listProjects(); } state.projects = projects.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)); projectsLoaded = true; }
+      catch (error) { console.error(error); projectsLoaded = true; showToast('Не удалось загрузить проекты.'); }
+      finally { projectsLoading = false; if (state.activeSection === 'projects') renderMainView(); }
+    }
+    window.addEventListener('message', event => { if (event.origin === location.origin && event.data?.type === 'clipsvi:projects-updated') projectsLoaded = false; });
     function renderMainView() {
       const secMeta = SECTIONS.find(s => s.id === state.activeSection);
       const data = I18N[state.lang].sections[state.activeSection];
 
       if (state.activeSection === 'projects') {
+        if (!projectsLoaded) refreshProjects();
         elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:20px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-              <button class="btn btn-primary" id="btnNewProject">
-                <i data-lucide="plus"></i>
-                <span>Новый проект</span>
-              </button>
-            </div>
-
-            <div class="projects-list">
-              ${state.projects.length ? state.projects.map(p => `
-                <article class="project-row">
-                  <div class="project-row-left">
-                    <div class="project-thumb"><i data-lucide="film"></i></div>
-                    <div class="project-meta">
-                      <strong>${p.title}</strong>
-                      <span>${p.type} · ${p.duration} · ${p.date} · ${p.status}</span>
-                    </div>
-                  </div>
-                  <div class="project-actions">
-                    <button class="icon-action" title="Редактировать" data-proj-edit="${p.id}"><i data-lucide="pencil"></i></button>
-                    <button class="icon-action" title="Скачать" data-proj-dl="${p.id}"><i data-lucide="download"></i></button>
-                    <button class="icon-action is-danger" title="Удалить" data-proj-del="${p.id}"><i data-lucide="trash-2"></i></button>
-                  </div>
-                </article>
-              `).join('') : `
-                <div class="placeholder-hero">
-                  <div class="placeholder-icon-box"><i data-lucide="folder-open"></i></div>
-                  <h3>Список проектов пуст</h3>
-                  <p>Создайте новый AI-ролик, нарезку или баннер, чтобы он появился здесь.</p>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-        document.getElementById('btnNewProject')?.addEventListener('click', () => {
-          state.activeSection = 'ai-video';
-          renderNavigation();
-          renderMainView();
-        });
-        elMainContent.querySelectorAll('[data-proj-edit]').forEach(btn => {
-          btn.addEventListener('click', () => showToast('Открытие проекта в редакторе'));
-        });
-        elMainContent.querySelectorAll('[data-proj-dl]').forEach(btn => {
-          btn.addEventListener('click', () => showToast('Скачивание видео началось'));
-        });
-        elMainContent.querySelectorAll('[data-proj-del]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = Number(btn.dataset.projDel);
-            state.projects = state.projects.filter(p => p.id !== id);
-            renderMainView();
-            showToast('Проект удалён');
-          });
-        });
+          <div class="view-enter" style="display:flex;flex-direction:column;gap:20px">
+            <div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div><button class="btn btn-primary" id="btnNewProject"><i data-lucide="plus"></i><span>Новый проект</span></button></div>
+            <div class="projects-list">${state.projects.length ? state.projects.map(p => {
+              const seconds = Math.max(0, Math.round(Number(p.duration)||0));
+              const duration = String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
+              const date = p.updatedAt || p.createdAt;
+              return `<article class="project-row"><div class="project-row-left"><div class="project-thumb"><i data-lucide="film"></i></div><div class="project-meta"><strong>${projectEscape(p.title || 'Новый проект')}</strong><span>AI Video · ${duration} · ${date ? projectEscape(new Date(date).toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US')) : ''} · ${p.video ? 'Собрано' : 'Черновик'}</span></div></div><div class="project-actions"><button class="icon-action" title="Открыть в редакторе" aria-label="Открыть в редакторе" data-proj-edit="${projectEscape(p.id)}"><i data-lucide="pencil"></i></button>${p.video ? `<button class="icon-action" title="Скачать видео" aria-label="Скачать видео" data-proj-dl="${projectEscape(p.id)}"><i data-lucide="download"></i></button>` : ''}<button class="icon-action is-danger" title="Удалить" aria-label="Удалить" data-proj-del="${projectEscape(p.id)}"><i data-lucide="trash-2"></i></button></div></article>`;
+            }).join('') : `<div class="placeholder-hero"><div class="placeholder-icon-box"><i data-lucide="folder-open"></i></div><h3>${projectsLoaded ? 'Пока нет проектов' : 'Загружаем проекты…'}</h3><p>Созданные видео и черновики появятся здесь.</p></div>`}</div>
+          </div>`;
+        lucide.createIcons({root:elMainContent});
+        document.getElementById('btnNewProject')?.addEventListener('click', async () => { try { const store=await projectStore(); await store.deleteDraft(); state.activeSection='ai-video'; renderNavigation(); renderMainView(); } catch(error) { showToast('Не удалось создать проект.'); } });
+        elMainContent.querySelectorAll('[data-proj-edit]').forEach(btn => btn.addEventListener('click', async () => {
+          const project=state.projects.find(p=>String(p.id)===btn.dataset.projEdit); if(!project?.editableDraft){showToast('Для этого видео нет сохранённого черновика.');return;}
+          try { const store=await projectStore(); await store.saveDraft({...project.editableDraft,projectId:project.id,projectCreatedAt:project.createdAt}); state.activeSection='ai-video';renderNavigation();renderMainView(); } catch(error) { showToast('Не удалось открыть проект.'); }
+        }));
+        elMainContent.querySelectorAll('[data-proj-dl]').forEach(btn => btn.addEventListener('click', () => { const project=state.projects.find(p=>String(p.id)===btn.dataset.projDl);if(!project?.video)return;const url=URL.createObjectURL(project.video),a=document.createElement('a');a.href=url;a.download=(project.title||'video').replace(/[\\/:*?"<>|]/g,'_')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000); }));
+        elMainContent.querySelectorAll('[data-proj-del]').forEach(btn => btn.addEventListener('click', async () => { const project=state.projects.find(p=>String(p.id)===btn.dataset.projDel);if(!project||!confirm('Удалить проект «'+(project.title||'Новый проект')+'»?'))return;try{const store=await projectStore(),draft=await store.loadDraft();await store.deleteProject(project.id);if(draft?.projectId===project.id)await store.deleteDraft();projectsLoaded=false;refreshProjects();}catch(error){showToast('Не удалось удалить проект.');} }));
         return;
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-33" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-34" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
