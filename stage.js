@@ -7,6 +7,7 @@ const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+M
 const SMALL=new Set("в во на и с со к ко о об у по из за от до не а но или что как для при без над под про же ли бы то это так".split(" "));
 const strip=s=>String(s).replace(/[^\p{L}\p{N}%-]/gu,""),wt=w=>strip(w).length+2+(/[,;:—-]$/.test(w)?6:0)+(/[.!?…]$/.test(w)?12:0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function soloAllows(solo,kind,id){return !solo||(solo.kind===kind&&solo.id===id);}
 
 // ---------- тайминг: слова по одному, границы фраз по паузам озвучки ----------
 function chunks(ws){const out=[];let i=0;while(i<ws.length){const c=[ws[i++]];if(i<ws.length&&SMALL.has(strip(c[0]).toLowerCase())&&c[0].length<=4&&!/[.!?…,;:]$/.test(c[0]))c.push(ws[i++]);if(i<ws.length&&/\p{L}/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d+[\p{L}\p{N}]*$/u.test(strip(ws[i])))c.push(ws[i++]);while(i<ws.length&&/^\d+[\p{L}\p{N}]*$/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d{3}$/u.test(strip(ws[i])))c.push(ws[i++]);if(i<ws.length&&/\d/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^(?:тысяч[аиу]?|тыс|миллион(?:а|ов)?|млн|миллиард(?:а|ов)?|млрд|триллион(?:а|ов)?|трлн)$/iu.test(strip(ws[i])))c.push(ws[i++]);out.push(c)}return out}
@@ -472,7 +473,7 @@ function drive(it,lt,playing){
     if(Array.isArray(project.trackClips)){
       const now=mediaTime(t);
       for(const clip of project.trackClips){
-        if(clip.hidden||now<clip.start||now>=clip.end)continue;
+        if(clip.hidden||!soloAllows(ctrl?.solo,'track',clip.id)||now<clip.start||now>=clip.end)continue;
         let chunk=0,groups=null,chunkStart=0;
         if(clip.kind==='subtitle'){
           groups=chunks(String(clip.text||'').trim().split(/\s+/).filter(w=>strip(w)));
@@ -509,7 +510,7 @@ function drive(it,lt,playing){
         place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4);
         it.host.style.visibility='visible';it.editHidden=false;
       }
-    }else{
+    }else if(!ctrl?.solo){
     if(fade&&!project.script.segments[k-1]?.backgroundHidden){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
     if(!project.script.segments[k]?.backgroundHidden){const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";}
     const P=plans[k],photoData=project.script.segments[k]&&project.script.segments[k].photo,photoKey="photo:"+k;
@@ -531,7 +532,7 @@ function drive(it,lt,playing){
       if(rest<3.2)keep("el:"+(k+1),()=>useEl(k+1));
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
     }
-    for(const clip of project.mediaClips||[]){const it=mediaPool.get(clip.id),key='media:'+clip.id;if(!it||clip.hidden||mediaTime(t)<clip.start||mediaTime(t)>=clip.end)continue;if(!mounted.has(key)){it.key=key;it.t0=clip.start;world.appendChild(it.host);mounted.set(key,it);}want.add(key);it.pre=false;it.host.style.visibility='visible';const bg=clip.mode==='background';if(it.mode!==clip.mode){it.node.style.width=bg?WR+'px':'240px';it.node.style.height=bg?HR+'px':'auto';it.node.style.objectFit=bg?'cover':'';it.placed=false;it.baseBox=null;it.mode=clip.mode;}it.node.style.borderRadius=bg?'0':Math.max(0,Math.min(50,Number(clip.radius)||0))+'%';if(!it.placed){if(bg)place(it,0,0,1,2);else fitIn(it,{x:WR*.1,y:HR*.12,w:WR*.8,h:HR*.65},2);it.placed=true;}it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),bg?2:6);if(!ctrl?.exporting)it.preview(mediaTime(t),!!playing);}
+    for(const clip of project.mediaClips||[]){const it=mediaPool.get(clip.id),key='media:'+clip.id;if(!it||clip.hidden||!soloAllows(ctrl?.solo,'media',clip.id)||mediaTime(t)<clip.start||mediaTime(t)>=clip.end)continue;if(!mounted.has(key)){it.key=key;it.t0=clip.start;world.appendChild(it.host);mounted.set(key,it);}want.add(key);it.pre=false;it.host.style.visibility='visible';const bg=clip.mode==='background';if(it.mode!==clip.mode){it.node.style.width=bg?WR+'px':'240px';it.node.style.height=bg?HR+'px':'auto';it.node.style.objectFit=bg?'cover':'';it.placed=false;it.baseBox=null;it.mode=clip.mode;}it.node.style.borderRadius=bg?'0':Math.max(0,Math.min(50,Number(clip.radius)||0))+'%';if(!it.placed){if(bg)place(it,0,0,1,2);else fitIn(it,{x:WR*.1,y:HR*.12,w:WR*.8,h:HR*.65},2);it.placed=true;}it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),bg?2:6);if(!ctrl?.exporting)it.preview(mediaTime(t),!!playing);}
     for(const [key,it] of [...mounted]){if(!want.has(key)){if(it.mediaSource?.pause)it.mediaSource.pause();it.host.remove();mounted.delete(key)}}
     const edits=project.script.segments[k]?.visualEdits||{};
     for(const it of mounted.values()){
