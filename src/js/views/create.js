@@ -726,7 +726,7 @@ export function render(){
   editorChoice.customHtml=applySlotValues(t.html,editorSlotValues);editorChoice.slotValues=editorSlotValues.slice();
   setTimeout(refresh,350);
  }
- function drawEditorPreview(){
+ function drawEditorPreview(){return;
   cancelAnimationFrame(editorPreviewFrame);
   const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;
   const w=c.width,h=c.height,choice=editorChoice,api=window.ClipViMotionBackgrounds;
