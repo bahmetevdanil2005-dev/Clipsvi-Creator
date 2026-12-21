@@ -1904,6 +1904,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./src/styles/news.css">
 </head>
 <body>
   <div class="app-shell">
@@ -2701,92 +2702,9 @@
       }
 
       if (state.activeSection === 'radar') {
-        const newsList = [
-          { src: 'ai', tag: 'AI', title: 'Вышло обновление видео-модели с контролем камеры', time: '12 мин назад' },
-          { src: 'tech', tag: 'Tech', title: 'Короткие вертикальные ролики выросли в охватах на 34%', time: '48 мин назад' },
-          { src: 'trends', tag: 'Тренды', title: 'Новый стиль минималистичных субтитров набирает миллионы', time: '2 ч назад' },
-          { src: 'media', tag: 'Медиа', title: 'Гайд по свету для домашних студий в 2026 году', time: '4 ч назад' }
-        ].filter(n => state.radarSources[n.src]);
-
-        elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-secondary" id="btnRadarFilters"><i data-lucide="sliders-horizontal"></i><span>Фильтры</span></button>
-                <button class="btn btn-primary" id="btnRadarRefresh"><i data-lucide="refresh-cw"></i><span>Обновить</span></button>
-              </div>
-            </div>
-
-            <div class="radar-toolbar">
-              <span style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Источники:</span>
-              <div class="source-switches">
-                ${[
-                  ['ai', 'AI'],
-                  ['tech', 'Tech'],
-                  ['trends', 'Тренды'],
-                  ['media', 'Медиа']
-                ].map(([key, label]) => `
-                  <button class="switch-item" data-radar-src="${key}" type="button">
-                    <span class="toggle-switch ${state.radarSources[key] ? 'is-on' : ''}"></span>
-                    <span>${label}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="news-feed">
-              ${newsList.length ? newsList.map(n => `
-                <article class="news-card">
-                  <div class="project-meta">
-                    <strong>${n.title}</strong>
-                    <span>${n.tag} · ${n.time}</span>
-                  </div>
-                  <button class="btn btn-secondary" style="height:36px; padding:0 14px; font-size:12px;" data-news-make="${n.title}">
-                    <i data-lucide="clapperboard"></i>
-                    <span>В ролик</span>
-                  </button>
-                </article>
-              `).join('') : `
-                <div class="placeholder-hero">
-                  <div class="placeholder-icon-box"><i data-lucide="radar"></i></div>
-                  <h3>Нет активных источников</h3>
-                  <p>Включите хотя бы один тумблер выше, чтобы увидеть новости.</p>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-
-        elMainContent.querySelectorAll('[data-radar-src]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const key = btn.dataset.radarSrc;
-            state.radarSources[key] = !state.radarSources[key];
-            renderMainView();
-          });
-        });
-
-        document.getElementById('btnRadarRefresh')?.addEventListener('click', () => {
-          renderMainView();
-          showToast('Лента новостей обновлена');
-        });
-
-        document.getElementById('btnRadarFilters')?.addEventListener('click', () => {
-          showToast('Фильтры: последние 24 часа · RU/EN');
-        });
-
-        elMainContent.querySelectorAll('[data-news-make]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.activeSection = 'ai-video';
-            renderNavigation();
-            renderMainView();
-            showToast('Новость отправлена в AI-сцену');
-          });
-        });
+        elMainContent.innerHTML = '<div class="view-enter" id="radarMount"></div>';
+        const mount = document.getElementById('radarMount');
+        import('./src/js/views/news.js').then(({render}) => { if (mount.isConnected) mount.appendChild(render()); });
         return;
       }
 
