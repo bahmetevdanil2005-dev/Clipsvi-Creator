@@ -375,7 +375,24 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>Number.isInteger(project.script.segments[k]?.backgroundIndex)?project.script.segments[k].backgroundIndex:(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
+  const mediaPool=new Map();
+  async function loadMedia(clip){
+    const url=URL.createObjectURL(clip.file),isVideo=clip.kind==='video';
+    try{
+      const source=isVideo?document.createElement('video'):new Image();
+      if(isVideo){source.muted=true;source.playsInline=true;source.preload='auto';}
+      await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('Не удалось загрузить файл: '+clip.name)),15000);const done=()=>{clearTimeout(timer);resolve();};source.addEventListener(isVideo?'loadeddata':'load',done,{once:true});source.addEventListener('error',()=>{clearTimeout(timer);reject(Error('Браузер не поддерживает файл: '+clip.name));},{once:true});source.src=url;if(isVideo)source.load();});
+      const sw=isVideo?source.videoWidth:source.naturalWidth,sh=isVideo?source.videoHeight:source.naturalHeight;if(!sw||!sh)throw Error('Не удалось прочитать размеры: '+clip.name);
+      const ratio=Math.min(1,960/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*ratio));canvas.height=Math.max(1,Math.round(sh*ratio));canvas.style.cssText='display:block;width:240px;height:auto;max-width:none';const ctx=canvas.getContext('2d');
+      const it=makeItem('',canvas);it.mediaClip=clip;it.mediaSource=source;it.mediaUrl=url;it.local=true;it.paintFrame=()=>{if(!isVideo||source.readyState>=2){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);it.refresh=true;}};it.paintFrame();if(isVideo)source.addEventListener('seeked',it.paintFrame);
+      it.prepare=async time=>{if(!isVideo)return;source.pause();const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start));if(Math.abs(source.currentTime-target)>.015){await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Не удалось прочитать кадр: '+clip.name)),10000);source.addEventListener('seeked',()=>{clearTimeout(timeout);resolve();},{once:true});source.currentTime=target;});}it.paintFrame();};
+      it.preview=(time,playing)=>{if(!isVideo)return;const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start));if(Math.abs(source.currentTime-target)>.25&&!source.seeking){try{source.currentTime=target}catch{}}if(playing&&source.paused)source.play().catch(()=>{});if(!playing&&!source.paused)source.pause();it.paintFrame();};
+      it.dispose=()=>{if(isVideo){source.pause();source.removeAttribute('src');source.load();}URL.revokeObjectURL(url);};return it;
+    }catch(error){URL.revokeObjectURL(url);throw error;}
+  }
+  await Promise.all((project.mediaClips||[]).filter(c=>c.file instanceof Blob&&!c.hidden).map(async clip=>mediaPool.set(clip.id,await loadMedia(clip))));
   let Q=Math.min(S,.75),built=0;const mounted=new Map();
+  const mediaTime=t=>t*(project.seconds||segs[segs.length-1].b)/(segs[segs.length-1].b||1);
   function zones(k){const top=k%2===0;if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
@@ -466,7 +483,8 @@ function drive(it,lt,playing){
     if(k+1<segs.length){const rest=s.b-t;
       if(rest<3.2)keep("el:"+(k+1),()=>useEl(k+1));
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
-    for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
+    for(const clip of project.mediaClips||[]){const it=mediaPool.get(clip.id),key='media:'+clip.id;if(!it||clip.hidden||mediaTime(t)<clip.start||mediaTime(t)>=clip.end)continue;if(!mounted.has(key)){it.key=key;it.t0=clip.start;world.appendChild(it.host);mounted.set(key,it);}want.add(key);it.pre=false;it.host.style.visibility='visible';if(!it.placed){fitIn(it,{x:WR*.1,y:HR*.12,w:WR*.8,h:HR*.65},2);it.placed=true;}it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),6);if(!ctrl?.exporting)it.preview(mediaTime(t),!!playing);}
+    for(const [key,it] of [...mounted]){if(!want.has(key)){if(it.mediaSource?.pause)it.mediaSource.pause();it.host.remove();mounted.delete(key)}}
     const edits=project.script.segments[k]?.visualEdits||{};
     for(const it of mounted.values()){
       if(!it.pre){const type=it.key.startsWith('sub:'+k+':')?'subtitle':it.key==='el:'+k?'visual':it.key==='lg:'+k?'logo':null;
@@ -475,8 +493,8 @@ function drive(it,lt,playing){
     }
     ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre&&!i.editHidden)};
   }
-  ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(themeFonts(project.videoTheme)),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,
-    get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
+  ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);await Promise.all(ctrl.cur.items.filter(it=>it.prepare).map(it=>it.prepare(mediaTime(t))));const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(themeFonts(project.videoTheme)),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,
+    async prepareMedia(t){await Promise.all(ctrl.cur.items.filter(it=>it.prepare).map(it=>it.prepare(mediaTime(t))));},destroy(){mediaPool.forEach(it=>it.dispose?.());mediaPool.clear();},get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
   const rebuild=()=>{const d=audio.duration;if(isFinite(d)&&d>0){segs=timeline(project,d,sp);ctrl.refresh()}};
   audio.addEventListener("loadedmetadata",rebuild);audio.addEventListener("durationchange",rebuild);
   if(project.hasVoice!==false){(async()=>{try{const ab=await project.audioBlob.arrayBuffer(),buf=await new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000).decodeAudioData(ab);sp=analyse(buf);segs=timeline(project,buf.duration,sp);ctrl.refresh()}catch(e){console.warn("ClipVi: озвучка не разобрана",e)}})()}
@@ -558,7 +576,7 @@ async function exportVideo(ctrl,project,audio,btn,status){
   btn.disabled=true;audio.pause();const resume=audio.currentTime||0;
   try{
     const fps=30,dur=audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,N=Math.ceil(dur*fps),{W,H}=ctrl;
-    status.textContent="Подготовка шрифтов…";const fonts=await fontCss(themeFonts(project.videoTheme));ctrl.setQ(ctrl.S);
+    status.textContent="Подготовка шрифтов…";const fonts=await fontCss(themeFonts(project.videoTheme));ctrl.exporting=true;ctrl.setQ(ctrl.S);
     let vc=null;for(const c of [{codec:"avc1.640032",mux:"avc"},{codec:"vp09.00.40.08",mux:"vp9"}]){const cfg={codec:c.codec,width:W,height:H,bitrate:8e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vc={cfg,mux:c.mux};break}}catch(_){}}
     if(!vc)throw new Error("Браузер не умеет кодировать видео");
     let abuf=null;if(project.hasVoice!==false&&window.AudioEncoder){try{abuf=await new OfflineAudioContext(1,1,48000).decodeAudioData(await project.audioBlob.arrayBuffer())}catch(_){}}
@@ -570,7 +588,7 @@ async function exportVideo(ctrl,project,audio,btn,status){
     const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const g=canvas.getContext("2d"),t0=performance.now();
     for(let i=0;i<N;i++){
       if(fail)throw fail;
-      ctrl.setTime(i/fps);const items=ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
+      ctrl.setTime(i/fps);await ctrl.prepareMedia(i/fps);const items=ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
       await renderFrame(ctrl,fonts,g,items);
       const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});venc.encode(f,{keyFrame:i%60===0});f.close();
       while(venc.encodeQueueSize>6)await sleep(5);
@@ -581,6 +599,6 @@ async function exportVideo(ctrl,project,audio,btn,status){
     a.href=url;a.download=(project.title.replace(/[^\p{L}\p{N}-]+/gu,"-")||"clipvi-video")+".mp4";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
     status.textContent="Видео готово · mp4"+(ac?"":project.hasVoice===false?" (без озвучки)":" (звук не записан: браузер не умеет кодировать аудио)");window.__clipviLastExport={bytes:blob.size,codec:vc.mux,audio:ac&&ac.mux,frames:N,blob};
   }catch(e){status.textContent="Ошибка экспорта — подробности сохранены";if(typeof showError==="function")showError("Не удалось экспортировать видео",e);else console.error(e)}
-  finally{btn.disabled=false;ctrl.setQ(Math.min(ctrl.S,.75));ctrl.setTime(resume)}
+  finally{btn.disabled=false;ctrl.exporting=false;ctrl.setQ(Math.min(ctrl.S,.75));ctrl.setTime(resume)}
 }
 })();
