@@ -219,8 +219,24 @@ html[data-theme=light] .create-view .timeline-label{background:#f5f6f8}html[data
 .create-view .timeline-row:not(.timeline-ruler-row) .timeline-label{border:0!important;box-shadow:none!important;border-radius:10px 0 0 10px!important;background-clip:padding-box;overflow:visible}
 .create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after{content:"";position:absolute;left:100%;top:0;bottom:0;width:16px;pointer-events:none;background:linear-gradient(90deg,rgba(17,21,27,.7),transparent)}
 html[data-theme=light] .create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after{background:linear-gradient(90deg,rgba(232,236,241,.8),transparent)}
+
+/* Unified editor surfaces and a clean, clipped track gutter. */
+.create-view .timeline-ruler-row .timeline-label,html[data-theme=light] .create-view .timeline-ruler-row .timeline-label{background:transparent!important}
+.create-view .timeline-ruler,.create-view .timeline-lane{clip-path:inset(0 0 0 var(--timeline-scroll,0px))}
+.create-view .timeline-row:not(.timeline-ruler-row) .timeline-label{border-radius:18px!important}
+.create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after,html[data-theme=light] .create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after{background:transparent;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:linear-gradient(to right,#000,transparent);-webkit-mask-image:linear-gradient(to right,#000,transparent)}
+.create-view .editor-sidebar{justify-content:flex-start!important;gap:12px!important}
+.create-view .palette-colors{grid-template-columns:minmax(0,1fr);gap:4px}
+.create-view .palette-color{font-size:10px;min-height:24px}
+.create-view .create-message{text-align:center!important}
+.create-view .generation-dot-canvas{background:transparent!important;aspect-ratio:auto!important}
+.create-view .generation-overlay{background:#080d15!important}
+html[data-theme=light] .create-view .generation-overlay{background:#eef3fa!important}
+html[data-theme=light] .create-view .generation-status{color:#334d70;text-shadow:none}
+html[data-theme=light] .create-view .generation-status-dot{background:#286be6;box-shadow:0 0 10px rgba(40,107,230,.38)}
+.create-view :is(.sidebar-button,.sidebar-upload,.editor-blank-button,.cv-select-trigger,.cv-select-menu,.editor-choice-dialog,.editor-library-dialog,.subtitle-editor,.subtitle-editor textarea,.subtitle-editor-footer button){border-radius:18px!important}
 </style><script defer src="https://unpkg.com/lucide@0.468.0"></script><script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script src="./mp4-muxer.js"></script><script src="./stage.js?v=editor-26"></script><script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.10.0/dist/dotlottie-wc.js"></script></head><body><main id="root"></main><script type="module">
-import {render} from './src/js/views/create.js?v=editor-34';
+import {render} from './src/js/views/create.js?v=editor-35';
 const sync=()=>{try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'dark'}catch{}};sync();try{new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch{}
 const root=document.getElementById('root');const sizeEditor=()=>{try{document.documentElement.style.setProperty('--editor-height',Math.max(300,Math.min(580,parent.innerHeight-390))+'px')}catch{}};sizeEditor();try{parent.addEventListener('resize',sizeEditor)}catch{}root.append(render());const resize=()=>{try{if(frameElement)frameElement.style.height=Math.ceil(root.getBoundingClientRect().height)+'px'}catch{}};new ResizeObserver(resize).observe(root);window.addEventListener('load',resize);window.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey)return;const scrollable=e.target.closest('.create-script,.scene-editor-body,.scene-editor-library');if(scrollable&&scrollable.scrollHeight>scrollable.clientHeight)return;try{parent.document.getElementById('mainContent').scrollBy(0,e.deltaY);e.preventDefault()}catch{}},{passive:false});
 </script></body></html>
