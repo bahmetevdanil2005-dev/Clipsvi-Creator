@@ -467,8 +467,13 @@ function drive(it,lt,playing){
       if(rest<3.2)keep("el:"+(k+1),()=>useEl(k+1));
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
     for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
-    for(const it of mounted.values())drive(it,it.pre?0:(it.local?Math.max(0,t-it.t0):t),!!playing);
-    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
+    const edits=project.script.segments[k]?.visualEdits||{};
+    for(const it of mounted.values()){
+      if(!it.pre){const type=it.key.startsWith('sub:'+k+':')?'subtitle':it.key==='el:'+k?'visual':it.key==='lg:'+k?'logo':null;
+        if(type){it.baseBox??={...it.box};const edit=edits[type]||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),it.host.style.zIndex);it.host.style.visibility=edit.hidden?'hidden':'visible';it.editHidden=!!edit.hidden;}}
+      drive(it,it.pre?0:(it.local?Math.max(0,t-it.t0):t),!!playing);
+    }
+    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre&&!i.editHidden)};
   }
   ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(themeFonts(project.videoTheme)),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,
     get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
