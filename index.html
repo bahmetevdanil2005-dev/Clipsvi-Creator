@@ -1903,7 +1903,8 @@
         padding: 0 10px;
       }
     }
-  </style>
+  .video-setting{display:grid;gap:7px;margin:12px 0;color:var(--text-muted);font-size:12px}.video-setting select{width:100%;padding:10px 12px;border:1px solid var(--border-color,rgba(128,140,160,.25));border-radius:12px;background:var(--surface-card,#1e232b);color:var(--text-primary,#fff);font:inherit}
+</style>
   <link rel="stylesheet" href="./src/styles/news.css">
 </head>
 <body>
@@ -2033,6 +2034,12 @@
         </div>
       </section>
 
+      <section class="setting-section">
+        <div class="setting-label">Озвучка и сценарий</div>
+        <label class="video-setting">Голос<select id="videoVoice"><option value="Kore">Kore · твёрдый</option><option value="Aoede">Aoede · мягкий</option><option value="Leda">Leda · спокойный</option><option value="Zephyr">Zephyr · яркий</option><option value="Puck">Puck · энергичный</option><option value="Charon">Charon · низкий</option><option value="Fenrir">Fenrir · экспрессивный</option><option value="Orus">Orus · ровный</option></select></label>
+        <label class="video-setting">Тон<select id="videoTone"><option>Живой и уверенный</option><option>Документальный</option><option>Дерзкий</option><option>Спокойный и экспертный</option><option>Интригующий</option></select></label>
+        <button id="videoVoicePreview" class="btn btn-secondary" type="button">Прослушать голос</button>
+      </section>
       <!-- 3. Video Font Selector -->
       <section class="setting-section">
         <div class="setting-label" data-i18n="setting_font">Шрифт для видео</div>
@@ -2275,6 +2282,9 @@
     const elMainContent = document.getElementById('mainContent');
     const elBtnToggleSidebar = document.getElementById('btnToggleSidebar');
     const elBtnAccount = document.getElementById('btnAccount');
+    const getCreator=()=>document.querySelector('iframe[title="Создание AI-видео"]')?.contentDocument;
+    for(const [id,selector,key] of [['videoVoice','[data-voice-select]','clipsvi-video-voice'],['videoTone','[data-tone]','clipsvi-video-tone']]){const select=document.getElementById(id);select.value=localStorage.getItem(key)||select.value;select.addEventListener('change',()=>{localStorage.setItem(key,select.value);const target=getCreator()?.querySelector(selector);if(target){target.value=select.value;target.dispatchEvent(new Event('change',{bubbles:true}));}});}
+    document.getElementById('videoVoicePreview').addEventListener('click',()=>getCreator()?.querySelector('[data-voice-preview]')?.click());
     const elBtnSettings = document.getElementById('btnSettings');
     const elBtnCloseSettings = document.getElementById('btnCloseSettings');
     const elSettingsDrawer = document.getElementById('settingsDrawer');
@@ -2469,7 +2479,7 @@
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./create.html?v=editor-5" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./create.html?v=editor-6" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
