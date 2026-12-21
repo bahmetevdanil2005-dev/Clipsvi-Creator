@@ -17,6 +17,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    .library-workspace{display:flex;flex-direction:column;gap:18px;min-height:0}.library-frame{display:block;width:100%;height:calc(100dvh - 220px);min-height:450px;border:0;border-radius:20px;background:transparent}@media(max-width:700px){.library-frame{height:calc(100dvh - 260px);min-height:400px}}
     /* =====================================================================
        DESIGN TOKENS & THEME SYSTEM
        ===================================================================== */
@@ -2695,67 +2696,7 @@
       }
 
       if (state.activeSection === 'library') {
-        const items = [
-          { cat: 'standard', icon: 'sparkles', title: 'Переход · Неон-вспышка', desc: 'Стандартный элемент Clipsvi' },
-          { cat: 'standard', icon: 'type', title: 'Пресет титров · Кино', desc: 'Использует выбранный шрифт' },
-          { cat: 'code', icon: 'code-2', title: 'Свой оверлей (HTML/CSS)', desc: 'Пользовательский код' },
-          { cat: 'video', icon: 'video', title: 'Футаж дым и свет.mp4', desc: 'Пользовательское видео' },
-          { cat: 'photo', icon: 'image', title: 'Логотип бренда.png', desc: 'Пользовательское фото' },
-          { cat: 'gif', icon: 'file-image', title: 'Стикер-подписка.gif', desc: 'Пользовательская GIF' }
-        ].filter(i => state.libraryTab === 'all' || i.cat === state.libraryTab);
-
-        elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button class="btn btn-secondary" style="height:38px; padding:0 12px;" data-lib-add="Кодом"><i data-lucide="code-2"></i><span>Код</span></button>
-                <button class="btn btn-secondary" style="height:38px; padding:0 12px;" data-lib-add="Видео"><i data-lucide="video"></i><span>Видео</span></button>
-                <button class="btn btn-secondary" style="height:38px; padding:0 12px;" data-lib-add="Фоткой"><i data-lucide="image"></i><span>Фото</span></button>
-                <button class="btn btn-secondary" style="height:38px; padding:0 12px;" data-lib-add="Гиф"><i data-lucide="file-image"></i><span>GIF</span></button>
-              </div>
-            </div>
-
-            <div class="tab-pills">
-              ${[
-                ['all', 'Все'],
-                ['standard', 'Стандартные'],
-                ['code', 'Код'],
-                ['video', 'Видео'],
-                ['photo', 'Фото'],
-                ['gif', 'GIF']
-              ].map(([id, label]) => `
-                <button class="pill-btn ${state.libraryTab === id ? 'is-active' : ''}" data-lib-tab="${id}">${label}</button>
-              `).join('')}
-            </div>
-
-            <div class="feature-grid">
-              ${items.map(item => `
-                <article class="feature-card is-media-scoped">
-                  <div class="feature-card-top">
-                    <div class="feature-card-icon"><i data-lucide="${item.icon}"></i></div>
-                    <span class="status-badge">${item.cat === 'standard' ? 'Clipsvi' : 'Своё'}</span>
-                  </div>
-                  <h4>${item.title}</h4>
-                  <p>${item.desc}</p>
-                </article>
-              `).join('')}
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-        elMainContent.querySelectorAll('[data-lib-tab]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.libraryTab = btn.dataset.libTab;
-            renderMainView();
-          });
-        });
-        elMainContent.querySelectorAll('[data-lib-add]').forEach(btn => {
-          btn.addEventListener('click', () => showToast(`Добавление элемента: ${btn.dataset.libAdd}`));
-        });
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./library.html" title="Библиотека Clipsvi"></iframe></div>`;
         return;
       }
 
