@@ -24,7 +24,7 @@ export function render(){
  const layout=root.querySelector('.create-layout'),controls=root.querySelector('.create-controls'),previewColumn=root.querySelector('.create-preview-column'),preview=root.querySelector('.create-preview'),scriptPanel=root.querySelector('.create-script');
  const player=root.querySelector('[data-player]');
  const screen=document.createElement('div');screen.className='editor-screen';screen.append(preview);layout.prepend(screen);
- const timeline=document.createElement('section');timeline.className='editor-timeline';timeline.innerHTML='<div class="editor-timeline-heading"><b>Таймлайн</b><span>Нажмите на элемент, чтобы изменить его</span></div><div class="editor-tracks" data-timeline><div class="editor-empty">Сцены появятся после создания сценария</div></div>';screen.after(timeline);timeline.prepend(player);
+ const timeline=document.createElement('section');timeline.className='editor-timeline';timeline.innerHTML='<div class="editor-timeline-heading"><b>Таймлайн</b><span>Нажмите на элемент, чтобы изменить его</span></div><div class="editor-tracks" data-timeline><div class="editor-empty">Сцены появятся после создания сценария</div></div>';screen.after(timeline);screen.after(player);
  const prompt=root.querySelector('[data-prompt]');const promptLabel=prompt.closest('label');promptLabel.firstChild.textContent='';
  const options=document.createElement('div');options.className='editor-options';
  options.append(root.querySelector('[data-format]').closest('label'),root.querySelector('[data-seconds]').closest('label'));
