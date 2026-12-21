@@ -24,7 +24,7 @@
     min-height: 0 !important;
     background: transparent !important;
     background-color: transparent !important;
-    color-scheme: dark;
+    color-scheme: normal;
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
@@ -41,7 +41,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 250px));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     justify-content: center;
     align-items: stretch;
     gap: 15px;
@@ -52,7 +52,8 @@
 
   .stage {
     position: relative;
-    height: 250px;
+    width: 100%;
+    height: auto;
     aspect-ratio: 1 / 1;
     min-width: 0;
     display: flex;
@@ -1749,6 +1750,9 @@
 @keyframes ul3{ 0%, 70% { opacity: 0; } 71%, 85% { opacity: 1; } 86%, 100% { opacity: 0; } }
 
 
+  html[data-theme="light"] .stage { background: #eceff3; border-color: rgba(15,23,42,.1); box-shadow: none; }
+  html[data-theme="light"] .stage:hover { border-color: rgba(40,107,230,.38); box-shadow: none; }
+  html[data-theme="light"] .label { color: #5a6675; background: rgba(15,23,42,.07); }
 </style>
 </head>
 <body>
@@ -2261,5 +2265,12 @@
 
 </div>
 
+<script>
+try {
+  const syncTheme=()=>document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'dark';
+  syncTheme();
+  new MutationObserver(syncTheme).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+} catch (_) {}
+</script>
 </body>
 </html>
