@@ -1904,6 +1904,7 @@
       }
     }
   .video-setting{display:grid;gap:7px;margin:12px 0;color:var(--text-muted);font-size:12px}.video-setting select{width:100%;padding:10px 12px;border:1px solid var(--border-color,rgba(128,140,160,.25));border-radius:12px;background:var(--surface-card,#1e232b);color:var(--text-primary,#fff);font:inherit}
+#mainContent:has(iframe[title="Создание AI-видео"]){padding:0!important;gap:0!important}
 </style>
   <link rel="stylesheet" href="./src/styles/news.css">
 </head>
@@ -2479,7 +2480,7 @@
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-11" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-12" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
