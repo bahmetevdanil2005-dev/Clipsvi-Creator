@@ -228,6 +228,12 @@ function makeItem(css,node){
 function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";it.host.style.zIndex=z}
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
+function createAccentRays(card,mode){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 400 235');svg.setAttribute('class','accent-rays');svg.setAttribute('aria-hidden','true');
+  const group=document.createElementNS(ns,'g');group.setAttribute('transform','translate(200 117)');svg.appendChild(group);
+  let lines=group;if(mode===11){lines=document.createElementNS(ns,'g');const anim=document.createElementNS(ns,'animateTransform');for(const [k,v] of Object.entries({attributeName:'transform',type:'rotate',from:'0 0 0',to:'360 0 0',dur:'16s',repeatCount:'indefinite'}))anim.setAttribute(k,v);lines.appendChild(anim);group.appendChild(lines);}
+  for(let i=0;i<12;i++){const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:'70',y1:'0',x2:mode===11?'108':'105',y2:'0',transform:'rotate('+(i*30)+')',stroke:'#fff','stroke-width':mode===10?'2.2':'1.5','stroke-linecap':'round'}))line.setAttribute(k,v);if(mode===10)line.setAttribute('filter','drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9))');lines.appendChild(line);}card.appendChild(svg);svg.pauseAnimations?.();
+}
 function makeSub(words,spec,A,accSet,theme){
   const palette=theme?.palettes?.subtitles;
    const colors=palette?{accent:palette.text,secondary:palette.outline,highlight:palette.accent,font:theme.font}:{...(theme||{accent:"#080808",secondary:"#080808",highlight:"#080808"})};
@@ -237,7 +243,7 @@ function makeSub(words,spec,A,accSet,theme){
   const accent=colors.accent||"#438cff";
   const wordColor=palette?.text||"#080808",accentColor=palette?.accent||colors.highlight||accent;
   const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
-  const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",").replace(/rgb\(29,78,216\)/gi,colors.secondary||accent);
+  const css=A.subCss.replace(/\.is-selected/g,'.active').replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",").replace(/rgb\(29,78,216\)/gi,colors.secondary||accent);
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+wordColor;
   const acc=[];
@@ -246,7 +252,7 @@ function makeSub(words,spec,A,accSet,theme){
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
     else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=wordColor;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
-  const it=makeItem(css+"\n"+"",demo);it.acc=acc;it.local=true;return it;
+  const it=makeItem(css+"\n.accent-card.kw-2.active .kw-text{color:transparent!important}.accent-card.kw-8.active .kw-text{color:#080808!important}",demo);it.acc=acc;it.local=true;return it;
 }
 function makeInfo(tpl,A,plan,theme){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
@@ -478,7 +484,8 @@ function drive(it,lt,playing){
         const it=ensure(key,()=>{
           let item;
           if(clip.kind==='background'){const bg=makeBg(Number(clip.backgroundIndex)||0,WR,HR,Q,A,project.videoTheme);item=makeItem(bg.css+'\n.background-stage{border-radius:0!important;box-shadow:none!important;border:0!important}',bg.node);item.bg=bg;}
-          else if(clip.kind==='subtitle')item=makeSub(groups[chunk],{preset:Number(clip.preset)||order[(project.trackClips.indexOf(clip)+chunk)%order.length],accent:Number(clip.accent)||0},A,new Set(),project.videoTheme);
+          else if(clip.kind==='subtitle')item=makeSub(groups[chunk],{preset:Number(clip.preset)||order[(project.trackClips.indexOf(clip)+chunk)%order.length],accent:0},A,new Set(),project.videoTheme);
+          else if(clip.kind==='accent'){const words=String(clip.text||'').trim().split(/\s+/).filter(Boolean);item=makeSub(words,{preset:1,accent:Number(clip.accentStyle)||1},A,new Set(words.map(w=>strip(w).toLowerCase())),project.videoTheme);}
           else if(clip.kind==='logo')item=makeLogos([{name:clip.name,src:clip.src||''}],Math.min(190,WR*.45),redraw);
           else if(clip.kind==='visual'){
             const el={kind:clip.visualType,name:clip.name,html:clip.html||undefined,player:clip._player||undefined,slots:[]};
@@ -493,13 +500,13 @@ function drive(it,lt,playing){
         it.trackClip=clip;it.localTime=Math.max(0,now-clip.start-chunkStart);mark(key,it);
         if(!it.placed){
           if(clip.kind==='background')place(it,0,0,1,2);
-          else if(clip.kind==='subtitle'){const z={x:WR*.04,y:HR*.57,w:WR*.92,h:HR*.27};fitIn(it,z,1.2);}
+          else if(clip.kind==='subtitle'||clip.kind==='accent'){const z={x:WR*.04,y:HR*.57,w:WR*.92,h:HR*.27};fitIn(it,z,1.2);}
           else if(clip.kind==='logo')fitIn(it,{x:WR*.2,y:HR*.1,w:WR*.6,h:HR*.35},1.2);
           else {if(clip.visualType==='infographic')fitInfoText(it);fitIn(it,{x:WR*.05,y:HR*.08,w:WR*.9,h:HR*.48},1.2);}
           it.placed=true;if(it.acc?.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true;}
         }
         it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;
-        place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),clip.kind==='background'?2:clip.kind==='subtitle'?5:4);
+        place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4);
         it.host.style.visibility='visible';it.editHidden=false;
       }
     }else{

@@ -1,5 +1,13 @@
 // A clip is independent of the narration and belongs to one visual track.
 export const makeClipId=()=>globalThis.crypto?.randomUUID?.()||`clip-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+// Marked words become separate, non-overlapping clips on the accent track.
+export function splitSubtitleClip(clip){
+ const text=String(clip.text||'');if(!/\[[^\]]+\]/u.test(text))return [clip];
+ const parts=[];let normal=[];const flush=()=>{if(normal.some(word=>/[\p{L}\p{N}]/u.test(word)))parts.push({kind:'subtitle',text:normal.join(' ')});normal=[];};
+ for(const match of text.matchAll(/\[([^\]]+)\]|([^\s\[\]]+)/gu)){if(match[1]!==undefined){flush();const value=match[1].trim();if(value)parts.push({kind:'accent',text:value});}else normal.push(match[2]);}flush();
+ if(!parts.length)return [clip];const weight=part=>Math.max(1,part.text.replace(/\s/g,'').length+2*part.text.split(/\s+/).length),total=parts.reduce((sum,p)=>sum+weight(p),0),length=clip.end-clip.start,r0=clip.sourceRelativeStart??0,r1=clip.sourceRelativeEnd??1;let current=0;
+ return parts.map((part,index)=>{const a=current/total;current+=weight(part);const b=current/total;return {...clip,id:index?makeClipId():clip.id,kind:part.kind,text:part.text,start:clip.start+length*a,end:clip.start+length*b,sourceRelativeStart:r0+(r1-r0)*a,sourceRelativeEnd:r0+(r1-r0)*b,edits:{...(clip.edits||{})},...(part.kind==='accent'?{accentStyle:Number(clip.accentStyle||clip.accent)||((index%11)+1)}:{})};});
+}
 export function scenesToClips(scenes,duration){
  const count=scenes.length;if(!count)return [];
  const result=[];
@@ -8,7 +16,7 @@ export function scenesToClips(scenes,duration){
   if(!(end>start))return;
   const add=(kind,data)=>result.push({id:makeClipId(),kind,start,end,sourceSceneIndex:i,edits:{...(s.visualEdits?.[kind]||{})},...data});
   if(!s.visualEdits?.background?.hidden)add('background',{backgroundIndex:Number.isFinite(Number(s.bg))?Number(s.bg):14});
-  if(s.text&&!s.visualEdits?.subtitle?.hidden)add('subtitle',{text:s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null});
+  if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
   if(s.visualType&&s.visualType!=='logo'&&!s.visualEdits?.visual?.hidden)add('visual',{visualType:s.visualType,name:s.libraryName||s.iconName||'',html:s.libraryHtml||null,iconSrc:s.iconSrc||null});
   if(s.logoSrc&&s.logoName&&!s.visualEdits?.logo?.hidden)add('logo',{name:s.logoName,src:s.logoSrc});
  });
