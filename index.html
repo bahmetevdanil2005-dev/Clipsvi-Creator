@@ -237,6 +237,8 @@
       transition: opacity var(--transition-fast), transform var(--transition-fast);
     }
 
+    .brand-logo { display:block; width:190px; height:58px; object-fit:contain; }
+    @media(max-width:600px){.brand-logo{width:150px;height:48px}}
     .brand-wordmark:hover {
       opacity: 0.85;
     }
@@ -1925,8 +1927,7 @@
 
       <div class="header-center">
         <div class="brand-wordmark" aria-label="Clipsvi">
-          <span>Clipsvi</span>
-          <span class="brand-dot" aria-hidden="true"></span>
+          <img src="./assets/clipsvi-logo.png" alt="Clipsvi" class="brand-logo">
         </div>
       </div>
 
