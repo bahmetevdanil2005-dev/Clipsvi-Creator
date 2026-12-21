@@ -385,8 +385,8 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
       const sw=isVideo?source.videoWidth:source.naturalWidth,sh=isVideo?source.videoHeight:source.naturalHeight;if(!sw||!sh)throw Error('Не удалось прочитать размеры: '+clip.name);
       const ratio=Math.min(1,960/Math.max(sw,sh)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(sw*ratio));canvas.height=Math.max(1,Math.round(sh*ratio));canvas.style.cssText='display:block;width:240px;height:auto;max-width:none';const ctx=canvas.getContext('2d');
       const it=makeItem('',canvas);it.mediaClip=clip;it.mediaSource=source;it.mediaUrl=url;it.local=true;it.paintFrame=()=>{if(!isVideo||source.readyState>=2){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);it.refresh=true;}};it.paintFrame();if(isVideo)source.addEventListener('seeked',it.paintFrame);
-      it.prepare=async time=>{if(!isVideo)return;source.pause();const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start));if(Math.abs(source.currentTime-target)>.015){await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Не удалось прочитать кадр: '+clip.name)),10000);source.addEventListener('seeked',()=>{clearTimeout(timeout);resolve();},{once:true});source.currentTime=target;});}it.paintFrame();};
-      it.preview=(time,playing)=>{if(!isVideo)return;const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start));if(Math.abs(source.currentTime-target)>.25&&!source.seeking){try{source.currentTime=target}catch{}}if(playing&&source.paused)source.play().catch(()=>{});if(!playing&&!source.paused)source.pause();it.paintFrame();};
+      it.prepare=async time=>{if(!isVideo)return;source.pause();const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start+(Number(clip.sourceOffset)||0)));if(Math.abs(source.currentTime-target)>.015){await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Не удалось прочитать кадр: '+clip.name)),10000);source.addEventListener('seeked',()=>{clearTimeout(timeout);resolve();},{once:true});source.currentTime=target;});}it.paintFrame();};
+      it.preview=(time,playing)=>{if(!isVideo)return;const target=Math.max(0,Math.min(Math.max(0,source.duration-.04),time-clip.start+(Number(clip.sourceOffset)||0)));if(Math.abs(source.currentTime-target)>.25&&!source.seeking){try{source.currentTime=target}catch{}}if(playing&&source.paused)source.play().catch(()=>{});if(!playing&&!source.paused)source.pause();it.paintFrame();};
       it.dispose=()=>{if(isVideo){source.pause();source.removeAttribute('src');source.load();}URL.revokeObjectURL(url);};return it;
     }catch(error){URL.revokeObjectURL(url);throw error;}
   }
@@ -463,8 +463,8 @@ function drive(it,lt,playing){
     t=Math.max(0,t);built=0;let k=segs.findIndex(s=>t>=s.a&&t<s.b);if(k<0)k=t<segs[0].a?0:segs.length-1;const s=segs[k],z=zonesOf(k),want=new Set();
     let ci=s.ch.findIndex(c=>t>=c.a&&t<c.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;
     const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility=pre?"hidden":"visible";return it};
-    if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
-    const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
+    if(fade&&!project.script.segments[k-1]?.backgroundHidden){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
+    if(!project.script.segments[k]?.backgroundHidden){const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";}
     const P=plans[k],photoData=project.script.segments[k]&&project.script.segments[k].photo,photoKey="photo:"+k;
     if(photoData&&photoData.dataUrl){const pi=ensure(photoKey,()=>makePhoto(k),s.a);if(pi){mark(photoKey,pi);pi.host.style.zIndex=2.5;pi.host.style.opacity=String(.72*(fade?cl((t-s.a)/.3):1));}}
     const ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
