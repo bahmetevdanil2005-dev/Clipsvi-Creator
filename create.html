@@ -31,8 +31,28 @@ html[data-theme=light] .create-view .editor-timeline{background:#e8ebf0!importan
 .create-view .editor-options .cv-select-trigger,.create-view .editor-quality,.create-view .editor-ad-toggle,.create-view .editor-options [data-script]{height:36px!important;min-height:36px!important;border-radius:18px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 12px!important;font-size:11px!important;box-sizing:border-box}
 .create-view .editor-quality,.create-view .editor-ad-toggle{border:1px solid rgba(148,163,184,.2);background:#20212f;color:#c5ccda;gap:5px}.create-view .editor-quality select{background:transparent!important;color:inherit!important;border:0!important;padding:0!important}.create-view .editor-options [data-script]{margin-left:auto!important}.create-view .create-message:empty{display:none!important}.create-view .editor-extra summary{padding:6px 2px!important}
 html[data-theme=light] .create-view .create-controls>label:first-child,html[data-theme=light] .editor-quality,html[data-theme=light] .editor-ad-toggle{background:#eceff3!important;color:#273241!important}html[data-theme=light] .create-view .create-controls textarea[data-prompt]{color:#171a20!important}
+
+/* Keep the video frame proportional and use the whole frame for playback. */
+.create-view .editor-screen{height:480px!important;max-width:900px!important;margin:0 auto!important;background:transparent!important;overflow:visible!important}
+.create-view .create-preview{height:100%!important;width:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:9/16!important;background:#050505!important;border-radius:12px!important}
+.create-view.layout-landscape .create-preview{width:min(100%,853px)!important;height:auto!important;aspect-ratio:16/9!important}
+.create-view.layout-square .create-preview{height:100%!important;width:auto!important;aspect-ratio:1!important}
+.create-view .create-live-stage,.create-view.layout-landscape .create-live-stage,.create-view.layout-square .create-live-stage{inset:0!important;width:100%!important;height:100%!important}
+.create-view .create-live-stage-view{width:100%!important;height:100%!important}
+.create-view .create-controls>label:first-child{position:relative!important;overflow:visible!important}
+.create-view .create-controls textarea[data-prompt]{padding-right:135px!important;border-radius:28px!important}
+.create-view .create-controls>label:first-child [data-script]{position:absolute!important;right:8px;top:8px;bottom:8px;width:auto!important;min-height:36px!important;height:36px!important;margin:0!important;padding:0 15px!important;border-radius:18px!important;z-index:2;font-size:11px}
+.create-view .editor-options{overflow:visible!important;position:relative;z-index:10;align-items:center!important}
+.create-view .editor-options .create-label{width:auto!important;flex:0 1 auto!important;min-width:0!important}
+.create-view .editor-options .cv-select{width:auto!important;min-width:0!important}
+.create-view .editor-options .cv-select-trigger{height:36px!important;min-height:36px!important;border-radius:18px!important;padding:0 14px!important;background:#171a20!important;border:1px solid rgba(148,163,184,.2)!important;box-shadow:none!important;white-space:nowrap!important;color:#dce1ea!important}
+.create-view .editor-options .cv-select-menu{top:auto!important;bottom:calc(100% + 8px)!important;transform-origin:bottom!important;min-width:190px!important;max-height:240px!important;z-index:100!important}
+.create-view .editor-options .cv-select.is-open{z-index:100!important}.create-view .editor-options .cv-select.is-open .cv-select-menu{transform:translateY(0) scale(1)!important}
+html[data-theme=light] .create-view .editor-options .cv-select-trigger{background:#eceff3!important;color:#273241!important}
+@media(max-width:600px){.create-view .editor-screen{height:360px!important}.create-view .editor-options{flex-wrap:wrap!important}}
+.create-view .editor-options .editor-quality{border:0!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important}
 </style><script defer src="https://unpkg.com/lucide@0.468.0"></script><script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script src="./mp4-muxer.js"></script><script src="./stage.js"></script><script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.10.0/dist/dotlottie-wc.js"></script></head><body><main id="root"></main><script type="module">
-import {render} from './src/js/views/create.js?v=editor-4';
+import {render} from './src/js/views/create.js?v=editor-5';
 const sync=()=>{try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'dark'}catch{}};sync();try{new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch{}
 const root=document.getElementById('root');root.append(render());const resize=()=>{try{if(frameElement)frameElement.style.height=Math.ceil(root.getBoundingClientRect().height)+'px'}catch{}};new ResizeObserver(resize).observe(root);window.addEventListener('load',resize);window.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey)return;const scrollable=e.target.closest('.create-script,.scene-editor-body,.scene-editor-library');if(scrollable&&scrollable.scrollHeight>scrollable.clientHeight)return;try{parent.document.getElementById('mainContent').scrollBy(0,e.deltaY);e.preventDefault()}catch{}},{passive:false});
 </script></body></html>
