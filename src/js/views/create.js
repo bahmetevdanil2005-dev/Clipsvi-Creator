@@ -38,7 +38,7 @@ export function render(){
  voiceLabel.firstChild.textContent='';sidebar.querySelector('[data-side-voice]').append(voiceLabel);layout.append(sidebar);
  const $=s=>root.querySelector(s)||(s==="[data-editor]"?document.querySelector(".scene-editor-modal"):document.querySelector(".scene-editor-modal "+s));
  function setupCustomSelects(){
-  root.querySelectorAll(".create-label select").forEach(select=>{
+  root.querySelectorAll(".create-label select, .editor-sidebar .sidebar-field > select").forEach(select=>{
    const wrap=document.createElement("div");wrap.className="cv-select";select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);
    select.classList.add("cv-select-native");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
    const trigger=document.createElement("button");trigger.type="button";trigger.className="cv-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
@@ -53,14 +53,13 @@ export function render(){
   });
   document.addEventListener("pointerdown",e=>{if(!root.contains(e.target))return;root.querySelectorAll(".cv-select.is-open").forEach(w=>{if(!w.contains(e.target)){w.classList.remove("is-open");w.querySelector(".cv-select-trigger")?.setAttribute("aria-expanded","false");}});});
  }
- setupCustomSelects();
  for(const [selector,key] of [['[data-voice-select]','clipsvi-video-voice'],['[data-tone]','clipsvi-video-tone']]){const el=root.querySelector(selector);const saved=localStorage.getItem(key);if(saved){el.value=saved;el.dispatchEvent(new Event('change',{bubbles:true}));}}
 
  const canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
  const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d",{alpha:false});
  let result=null,audioUrl=null,voiceBlob=null,previewAudio=null,liveStageView=null,liveStageMount=null,voicePreviewUrl=null,playTimer=0,playing=false,scrubbing=false,displayPosition=0,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[],restoring=false,editingProjectId=null,editingProjectCreatedAt=null,expandedScene=0;
  const currentTheme=themeSettings();const fontPick=root.querySelector('[data-side-font]'),accentPick=root.querySelector('[data-side-accent]');
- const chooseOption=(select,value)=>{if(![...select.options].some(o=>o.value===value))select.add(new Option(value,value));select.value=value;};chooseOption(fontPick,currentTheme.font);chooseOption(accentPick,currentTheme.accentFont);
+ const chooseOption=(select,value)=>{if(![...select.options].some(o=>o.value===value))select.add(new Option(value,value));select.value=value;};chooseOption(fontPick,currentTheme.font);chooseOption(accentPick,currentTheme.accentFont);setupCustomSelects();
  const paletteFields=[['backgrounds','base','Фон','#ffffff'],['backgrounds','glow','Фон · основной','#438cff'],['backgrounds','soft','Фон · дополнительный','#2563eb'],['subtitles','text','Текст субтитров','#080808'],['subtitles','accent','Акцент субтитров','#438cff'],['subtitles','outline','Обводка','#080808'],['infographic','surface','Карточка','#17243a'],['infographic','accent','Инфографика','#2563eb'],['infographic','data','Данные','#28c6b7'],['infographic','text','Текст карточек','#ffffff'],['icons','primary','Иконки','#2563eb']];
  const paletteRoot=root.querySelector('[data-palette-colors]');paletteFields.forEach(([group,key,label,fallback])=>{const el=document.createElement('label');el.className='palette-color';el.title=label;const input=document.createElement('input');input.type='color';input.value=currentTheme.palettes?.[group]?.[key]||fallback;input.dataset.group=group;input.dataset.key=key;input.setAttribute('aria-label',label);const text=document.createElement('span');text.textContent=label;el.append(input,text);paletteRoot.append(el);});
  const updateTheme=()=>{let settings={};try{settings=JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1')||'{}')}catch{}settings.font=fontPick.value;settings.accentFont=accentPick.value;settings.palettes=settings.palettes||{};paletteRoot.querySelectorAll('input').forEach(input=>{settings.palettes[input.dataset.group]??={};settings.palettes[input.dataset.group][input.dataset.key]=input.value;});settings.accent=settings.palettes.backgrounds.glow;localStorage.setItem('clipsvi-theme-settings-v1',JSON.stringify(settings));ensureFonts(themeFontNames(settings)).then(()=>{if(result)mountLivePreview().then(()=>drawAt(position));}).catch(()=>{});};
