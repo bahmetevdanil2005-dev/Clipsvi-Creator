@@ -16,7 +16,7 @@ export function scenesToClips(scenes,duration){
   if(!(end>start))return;
   const add=(kind,data)=>result.push({id:makeClipId(),kind,start,end,sourceSceneIndex:i,edits:{...(s.visualEdits?.[kind]||{})},...data});
   if(!s.visualEdits?.background?.hidden)add('background',{backgroundIndex:Number.isFinite(Number(s.bg))?Number(s.bg):14});
-  if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
+  if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.subtitleText??s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
   if(s.visualType&&s.visualType!=='logo'&&!s.visualEdits?.visual?.hidden)add('visual',{visualType:s.visualType,name:s.libraryName||s.iconName||'',displayName:s.libraryDisplayName||s.iconName||s.libraryName||'',html:s.libraryHtml||null,iconSrc:s.iconSrc||null});
   if(s.logoSrc&&s.logoName&&!s.visualEdits?.logo?.hidden)add('logo',{name:s.logoName,src:s.logoSrc});
  });
@@ -48,14 +48,16 @@ export function timelineTimeFromClientX(clientX,viewportLeft,scrollLeft,origin,w
 
 // Transfer approximate word boundaries to unchanged subtitle clips; preserve manual edits.
 export function applyNarrationTimings(clips, scenes){
+ let matched=0,unmatched=0;
  const clean=value=>String(value||'').toLocaleUpperCase('ru-RU').replace(/[^\p{L}\p{N}]/gu,'');
  for(let i=0;i<scenes.length;i++){
   const scene=scenes[i],words=scene.subtitle?.words||[],times=scene.subtitle?.timings||[],start=Number(scene.subtitle?.sceneStart);
   if(!words.length||times.length!==words.length||!Number.isFinite(start))continue;
   const items=clips.filter(c=>c.sourceSceneIndex===i&&['subtitle','accent'].includes(c.kind)).sort((a,b)=>(a.sourceRelativeStart??0)-(b.sourceRelativeStart??0));
+  for(const clip of items)if(!clip.manuallyTimed)delete clip.wordTiming;
   let cursor=0;const matches=[];let valid=true;
   for(const clip of items){const tokens=String(clip.text||'').trim().split(/\s+/u).map(clean).filter(Boolean);if(!tokens.length||tokens.some((word,j)=>word!==clean(words[cursor+j]))){valid=false;break;}matches.push({clip,from:cursor,to:cursor+tokens.length,tokens});cursor+=tokens.length;}
-  if(!valid||cursor!==words.length)continue;
-  for(const {clip,from,to,tokens} of matches){if(clip.manuallyTimed)continue;const a=times[from].start,b=times[to-1].end,span=b-a;if(!(span>0))continue;clip.start=start+a;clip.end=start+b;clip.wordTiming={tokens,starts:times.slice(from,to).map(t=>Math.max(0,Math.min(1,(t.start-a)/span)))};}
- }
+  if(!valid||cursor!==words.length){unmatched+=items.filter(clip=>!clip.manuallyTimed).length;continue;}
+  for(const {clip,from,to,tokens} of matches){if(clip.manuallyTimed)continue;const a=times[from].start,b=times[to-1].end,span=b-a;if(!(span>0))continue;clip.start=start+a;clip.end=start+b;clip.wordTiming={tokens,starts:times.slice(from,to).map(t=>Math.max(0,Math.min(1,(t.start-a)/span)))};matched++;}
+ } return {matched,unmatched};
 }
