@@ -397,7 +397,7 @@ function logoTile(name,size,redraw,source){
   t.appendChild(img);apply();return t;
 }
 const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{border-radius:22%;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.lg img{width:62%;height:62%;object-fit:contain;border-radius:14%}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:#e0e7ff;color:#2563eb;font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:#64748b;max-width:86%;text-align:center}"+POP;
-function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw,b.src);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
+function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw,b.src);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;it.prepare=async()=>{await Promise.all([...r.querySelectorAll('img')].map(img=>new Promise((resolve,reject)=>{if(img.complete&&img.naturalWidth)return resolve();const timer=setTimeout(()=>reject(Error('Не удалось загрузить логотип: '+img.alt)),10000);img.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});})));};return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
 function applyDyn(it,lt){
@@ -421,7 +421,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     const fontNames=window.ClipViFonts?window.ClipViFonts.themeFontNames(project.videoTheme):[String(project.videoTheme?.font||"Montserrat")];
     if(window.ClipViFonts)await Promise.race([window.ClipViFonts.ensure(fontNames),sleep(9000)]);
   }catch(_){}
-  const redraw=()=>ctrl&&ctrl.refresh();
+  const redraw=()=>ctrl&&ctrl.setTime(ctrl.cur?.t??0,false);
   let segs=timeline(project,Array.isArray(project.trackClips)?project.seconds||20:audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
   const used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A));
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
@@ -578,11 +578,11 @@ function drive(it,lt,playing){
         it.trackClip=clip;it.localTime=Math.max(0,now-clip.start-chunkStart);mark(key,it);
         const peerKind=clip.kind==='logo'?'visual':clip.kind==='visual'?'logo':null;
         const shared=!!peerKind&&project.trackClips.some(other=>other.kind===peerKind&&!other.hidden&&project.trackStates?.[peerKind]?.visible!==false&&now>=other.start&&now<other.end);
-        if(peerKind&&it.layoutShared!==shared){it.layoutShared=shared;it.placed=false;it.baseBox=null;}
+        const logoCount=clip.kind==='logo'?project.trackClips.filter(other=>other.kind==='logo'&&!other.hidden&&now>=other.start&&now<other.end).length:0;if(peerKind&&(it.layoutShared!==shared||it.layoutLogoCount!==logoCount)){it.layoutShared=shared;it.layoutLogoCount=logoCount;it.placed=false;it.baseBox=null;}
         if(!it.placed){
           if(clip.kind==='background')place(it,0,0,1,2);
           else if(clip.kind==='subtitle'||clip.kind==='accent'){const z={x:WR*.04,y:HR*.57,w:WR*.92,h:HR*.27};fitIn(it,z,1.65);}
-          else if(clip.kind==='logo')fitIn(it,shared?{x:WR*.28,y:HR*.025,w:WR*.44,h:HR*.17}:{x:WR*.16,y:HR*.08,w:WR*.68,h:HR*.42},1.2);
+          else if(clip.kind==='logo'){const peers=project.trackClips.filter(other=>other.kind==='logo'&&!other.hidden&&now>=other.start&&now<other.end),index=peers.indexOf(clip),count=peers.length,region=shared?{x:WR*.04,y:HR*.025,w:WR*.92,h:HR*.17}:{x:WR*.04,y:HR*.08,w:WR*.92,h:HR*.42};fitIn(it,{x:region.x+region.w*index/count,y:region.y,w:region.w/count,h:region.h},1.2);}
           else {if(clip.visualType==='infographic')fitInfoText(it);fitIn(it,shared?{x:WR*.05,y:HR*.24,w:WR*.9,h:HR*.29}:{x:WR*.05,y:HR*.08,w:WR*.9,h:HR*.45},1.2);}
           it.placed=true;if(it.acc?.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true;}
         }
