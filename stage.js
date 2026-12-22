@@ -5,6 +5,7 @@
 const REF=360,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SMALL=new Set("в во на и с со к ко о об у по из за от до не а но или что как для при без над под про же ли бы то это так".split(" "));
+function subtitleDisplay(value){return String(value||'').replace(/[\p{P}\u2212]/gu,(character,index,text)=>((character==='.'||character===',')&&/\p{N}/u.test(text[index-1]||'')&&/\p{N}/u.test(text[index+1]||''))||character==='%'||character==='@'?character:'');}
 const strip=s=>String(s).replace(/[^\p{L}\p{N}%-]/gu,""),wt=w=>strip(w).length+2+(/[,;:—-]$/.test(w)?6:0)+(/[.!?…]$/.test(w)?12:0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function soloAllows(solo,kind,id){return !solo||(solo.kind===kind&&solo.id===id);}
@@ -248,7 +249,7 @@ function makeSub(words,spec,A,accSet,theme){
   const keepTogether=words.length>1&&words.some(w=>/\d/u.test(w));
   demo.style.cssText="width:max-content;max-width:"+(keepTogether?"none":"320px")+";height:auto;overflow:visible;padding:0;display:flex;flex-wrap:"+(keepTogether?"nowrap":"wrap")+";gap:.08em .28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:"+unitFont+"px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+wordColor;
   const acc=[];
-  words.forEach((w,i)=>{const display=w.replace(/[.\u002d\u2010-\u2015\u2026\u2212]/gu,""),up=display.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
+  words.forEach((w,i)=>{const display=subtitleDisplay(w),up=display.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
     if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+accFamily+"',sans-serif;font-weight:"+AS.weight+";font-size:"+AS.scale+"em;line-height:1.05;white-space:nowrap;color:"+accentColor;sp.textContent=AS.lower?display.toLocaleLowerCase("ru-RU"):up;card.appendChild(sp);
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
     else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=wordColor;demo.appendChild(sp)}
@@ -259,7 +260,7 @@ function makeSub(words,spec,A,accSet,theme){
 function makeFormattedSub(words,format,starts,duration,theme,preset){
   const palette=theme?.palettes?.subtitles||{},family=String(theme?.font||'Montserrat').replace(/["\\]/g,''),color=palette.text||'#080808',accent=palette.accent||theme?.accent||'#438cff';
   const node=document.createElement('div');node.className='cv-formatted-text f'+format;
-  const spans=words.map(word=>{const span=document.createElement('span');span.textContent=word.replace(/[.\u002d\u2010-\u2015\u2026\u2212]/gu,'').toLocaleUpperCase('ru-RU');node.appendChild(span);return span;});
+  const spans=words.map(word=>{const span=document.createElement('span');span.textContent=subtitleDisplay(word).toLocaleUpperCase('ru-RU');node.appendChild(span);return span;});
   const measure=document.createElement('canvas').getContext('2d');measure.font=`900 ${format===7?72.9:54}px '${family}',sans-serif`;const widest=Math.max(1,...spans.map(span=>measure.measureText(span.textContent).width));const fontSize=Math.min(54,54*410/widest);
   const css=`.cv-formatted-text{box-sizing:border-box;width:420px;min-height:110px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px 12px;text-align:center;font:900 ${fontSize}px/1.12 '${family}',sans-serif;color:${color};text-shadow:0 1px 3px rgba(0,0,0,.4);overflow-wrap:normal;word-break:normal}.cv-formatted-text span{max-width:100%;white-space:nowrap;transition:none}.cv-formatted-text.f1 span{display:block;width:100%}.cv-formatted-text.f4 span.current{background:${accent};color:#fff;border-radius:4px;padding:0 5px}.cv-formatted-text.f5 span.spoken,.cv-formatted-text.f5 span.current{color:${accent}}.cv-formatted-text.f6 span:nth-child(n+3){color:${accent}}.cv-formatted-text.f7 span:last-child{font-size:1.35em;color:${accent}}`;
   const it=makeItem(css,node);it.local=true;it.paint=lt=>{

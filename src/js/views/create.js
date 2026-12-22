@@ -9,6 +9,7 @@ import { conceptsOf, rankUi, rankInfographic, rankIcons, extractSlots, applySlot
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function wav(b64){const s=atob(b64),d=new Uint8Array(s.length);for(let i=0;i<s.length;i++)d[i]=s.charCodeAt(i);const b=new ArrayBuffer(44+d.length),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};w(0,"RIFF");v.setUint32(4,36+d.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length,true);new Uint8Array(b,44).set(d);return new Blob([b],{type:"audio/wav"});}
+function subtitleDisplay(value){return String(value||'').replace(/[\p{P}\u2212]/gu,(character,index,text)=>((character==='.'||character===',')&&/\p{N}/u.test(text[index-1]||'')&&/\p{N}/u.test(text[index+1]||''))||character==='%'||character==='@'?character:'');}
 const choose=(n)=>Math.floor(Math.random()*n);
 function cleanNarration(text){return String(text||"").replace(/^\s*(?:прочитай|прочтите|озвучь|озвучьте)\s+(?:это\s+)?(?:естественно[,.]?\s*)?(?:выразительно[,.]?\s*)?(?:и\s+)?без\s+добавлени\w*[.!,:;—-]*\s*/i,"").replace(/^\s*(?:инструкция|указание|для\s+диктора)\s*:[^\n]*\n?/i,"").replace(/\s*[—–−]\s*/g," ").replace(/\s-\s/g," ").replace(/\s+/g," ").trim();}
 export function render(){
@@ -377,8 +378,8 @@ export function render(){
  function makeSceneSubtitle(scene,index){
   const raw=String(scene.text),matches=[...raw.matchAll(/\[([^\]]+)\]/g)];
   const spoken=cleanNarration(raw).replace(/\[([^\]]+)\]/g,"$1").replace(/\([^)]*\)/g,"").replace(/^\s*(?:озвучка|диктор|ведущий)\s*:\s*/i,"").trim();
-  const words=spoken.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s]/gu,"").trim().split(/\s+/u).filter(Boolean),keywords=[];let cursor=0;
-  for(const match of matches){const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
+  const words=subtitleDisplay(spoken).toLocaleUpperCase("ru-RU").trim().split(/\s+/u).filter(Boolean),keywords=[];let cursor=0;
+  for(const match of matches){const marked=subtitleDisplay(match[1].trim()).toLocaleUpperCase("ru-RU").trim().split(/\s+/u).filter(Boolean);for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
   scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1};
  }
  // Animation timing and transforms mirror the eight subtitle presets in library.css.
