@@ -1019,21 +1019,11 @@
     50%      { opacity: 1; width: 34px; }
   }
 
-/* VPN mockups stay the same size as the original square UI cards. */
+/* Keep the same square library card dimensions in previews and exports. */
 .grid{grid-auto-rows:250px}
 .grid > .stage{height:250px;min-height:250px;min-width:0}
-.grid > .stage:nth-child(21) .v02-wrap{
-  width:calc(100% - 32px);
-  max-width:280px;
-  margin:0 auto;
-  transform:none;
-}
-.grid > .stage:nth-child(22) .iphone-wrap{
-  width:100%;
-  height:100%;
-  transform:scale(.40);
-  transform-origin:center center;
-}
+.server-selector-stage .v02-wrap{width:calc(100% - 32px);max-width:218px;margin:0 auto;transform:translateY(-67px)}
+.iphone-stage .iphone-wrap{width:100%;height:100%;transform:scale(.34);transform-origin:center center}
 /* ═══════════════════════════════════════════════════════════
    FLAGS
    ═══════════════════════════════════════════════════════════ */
@@ -1053,7 +1043,7 @@
 /* ═══════════════════════════════════════════════════════════
    V01 — CONNECT BUTTON
    ═══════════════════════════════════════════════════════════ */
-.v01{ display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.v01{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:190px;height:210px;padding:18px;border-radius:20px;background:#3a2868;--text-2:#e8e1ff;--text-3:#c9bfea;--orange:#ffc46b;}
 .v01-btn{
   position: relative;
   width: 92px; height: 92px;
@@ -1118,7 +1108,8 @@
    V02 — SERVER SELECTOR
    ═══════════════════════════════════════════════════════════ */
 .v02-wrap{
-  width: calc(100% - 160px);
+  --text:#f4f2ff;--text-2:#ded8f5;--text-3:#b8b2cf;--border:rgba(255,255,255,.12);
+  width: calc(100% - 32px);
   max-width: 280px;
   position: relative;
 }
@@ -1203,10 +1194,11 @@
   width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
 }
-.iphone{
+.iphone-wrap .iphone{
   position: relative;
   width: 320px;
   height: 640px;
+  flex: 0 0 320px;
   border-radius: 52px;
   background: linear-gradient(135deg, #4a4a50 0%, #1a1a1e 45%, #2a2a2e 100%);
   padding: 5px;
@@ -1214,13 +1206,13 @@
     0 40px 80px rgba(0,0,0,0.75),
     0 0 0 1px rgba(255,255,255,0.04),
     inset 0 0 0 1px rgba(255,255,255,0.08);
-  animation: iphoneFloat 6s ease-in-out infinite;
+  animation: vpnIphoneFloat 6s ease-in-out infinite;
 }
-@keyframes iphoneFloat{
+@keyframes vpnIphoneFloat{
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
-.iphone::before{
+.iphone-wrap .iphone::before{
   content: '';
   position: absolute;
   left: -1.5px; top: 150px;
@@ -1228,7 +1220,7 @@
   background: linear-gradient(180deg, #4a4a50, #2a2a2e);
   border-radius: 1.5px;
 }
-.iphone::after{
+.iphone-wrap .iphone::after{
   content: '';
   position: absolute;
   left: 50%; bottom: -3px;
@@ -1237,7 +1229,7 @@
   background: linear-gradient(180deg, #4a4a50, #2a2a2e);
   border-radius: 1.5px;
 }
-.iphone-screen{
+.iphone-wrap .iphone-screen{
   position: relative;
   width: 100%; height: 100%;
   border-radius: 48px;
@@ -1247,7 +1239,7 @@
   padding-top: 56px;
 }
 /* Dynamic Island */
-.dynamic-island{
+.iphone-wrap .dynamic-island{
   position: absolute;
   top: 12px; left: 50%;
   transform: translateX(-50%);
@@ -1264,7 +1256,7 @@
   34%, 85%  { width: 96px; height: 28px; }
   92%, 100% { width: 96px; height: 28px; }
 }
-.dynamic-island::after{
+.iphone-wrap .dynamic-island::after{
   content: '';
   position: absolute;
   right: 10px; top: 50%;
@@ -1281,7 +1273,7 @@
   34%, 85%  { box-shadow: inset 0 0 2px rgba(48,209,88,0.9), 0 0 8px rgba(48,209,88,0.6); }
   92%, 100% { box-shadow: inset 0 0 1px rgba(100,150,255,0.4); }
 }
-.dynamic-island::before{
+.iphone-wrap .dynamic-island::before{
   content: '';
   position: absolute;
   left: 14px; top: 50%;
@@ -2053,7 +2045,7 @@
   </div>
 
   <!-- V02 Server Selector -->
-  <div class="stage">
+  <div class="stage server-selector-stage">
     <span class="label">21. Server Selector</span>
     <div class="v02-wrap">
       <div class="v02-trigger">
