@@ -180,7 +180,7 @@ export function render(){
  const textFormats=section.querySelector('.library-text-formats'),formatGrid=textFormats.querySelector('.text-format-grid');
  const formats=[
   {name:'По одному слову',frames:['СЛОВА','ПОЯВЛЯЮТСЯ','ПО','ОДНОМУ'].map(word=>'<span class="format-single">'+word+'</span>')},
-  {name:'Строки с выделением',frames:Array.from({length:5},(_,i)=>'<span class="format-stack">'+['<span>Копить</span>','<span>можно</span>','<span>только с</span>','<span><mark>большой</mark></span>','<span><mark>зарплаты</mark>?</span>'].slice(0,i+1).join('')+'</span>')},
+  {name:'Строками',frames:Array.from({length:5},(_,i)=>'<span class="format-stack">'+['<span>Копить</span>','<span>можно</span>','<span>только с</span>','<span>большой</span>','<span>зарплаты?</span>'].slice(0,i+1).join('')+'</span>')},
   {name:'Короткими фразами',frames:['ЭТОТ МОМЕНТ','МЕНЯЕТ ВСЁ','ВСЕГО ЗА','НЕСКОЛЬКО СЕКУНД'].map(text=>'<span class="format-phrase">'+text+'</span>')},
   {name:'С накоплением',frames:['ИДЕЯ','ИДЕЯ МЕНЯЕТ','ИДЕЯ МЕНЯЕТ ВСЁ'].map(text=>'<span class="format-build">'+text+'</span>')},
   {name:'Акцент в строке',frames:[0,1,2,3].map(active=>'<span class="format-inline">'+['КАДР','ЗА','КАДРОМ','ЛУЧШЕ'].map((word,i)=>'<span'+(i===active?' class="format-inline-active"':'')+'>'+word+'</span>').join(' ')+'</span>')},
