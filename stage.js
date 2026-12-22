@@ -37,13 +37,7 @@ function loadAssets(){return ASSETS||(ASSETS=(async()=>{
   try{const doc=new DOMParser().parseFromString(await (await fetch("./ui-reference.html?v=ui-fix-20261220")).text(),"text/html");
     ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,":host").replace(/:hover/g,".active")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}\n/* UI library: remove inconsistent decorative shadows without changing layout or animation. */\n*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}\nsvg,svg *{filter:none!important}";
     doc.querySelectorAll(".stage").forEach(st=>{const lb=st.querySelector(".label");ui.names.push(lb?lb.textContent.trim():"");if(lb)lb.remove();ui.html.push(st.outerHTML)})}catch(e){console.warn("ClipVi: UI-библиотека недоступна",e)}
-  let info=null,created=false,tmp=null;
-  try{let f=document.querySelector(".infographic-reference-frame");if(!f){created=true;f=document.createElement("iframe");f.src="./infographic-reference.html";f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);tmp=f}
-    for(let i=0;i<120&&!info;i++){try{const l=f.contentWindow.clipviInfographicLibrary;if(l&&l.templates&&l.templates.length)info=l}catch(_){}if(!info)await sleep(100)}}catch(_){}
-  if(info){let css=info.css;try{const f=document.querySelector(".infographic-reference-frame")||[...document.querySelectorAll("iframe")].find(x=>{try{return x.contentWindow.clipviInfographicLibrary}catch(_){return false}});
-      css=[...f.contentDocument.querySelectorAll("style")].map(n=>n.textContent).join("\n")}catch(_){}
-    if(tmp)tmp.remove();
-    info={templates:info.templates,css:css.replace(/:root/g,":host")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}"}}
+  const info=null;
   let newInfo={templates:{},css:""};
   try{const [module,response]=await Promise.all([import('./src/js/components/new-infographics.js?v=video-1'),fetch('./src/styles/library.css?v=video-1')]);if(!response.ok)throw Error('Не удалось загрузить стили инфографики');newInfo.css=await response.text();const panel=module.createNewInfographics({restoreSelection:false});panel.querySelectorAll('[data-new-infographic]').forEach(card=>{const stage=card.querySelector('.percent-stage');if(stage)newInfo.templates[card.dataset.newInfographic]={html:stage.outerHTML,name:card.querySelector('.percent-name')?.textContent||'Инфографика'};});}catch(error){console.warn('ClipsVi: новая инфографика недоступна',error);}
   return{bgCss,subCss,ui,info,newInfo};
