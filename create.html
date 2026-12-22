@@ -256,8 +256,16 @@ html[data-theme=light] .create-view .timeline-lane{background-image:repeating-li
 .create-view .timeline-current-time{white-space:nowrap}
 .create-view .timeline-row:not(.timeline-ruler-row) .timeline-label::after,.create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after{display:block!important;content:"";position:absolute;left:100%;top:0;bottom:0;width:12px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.32),transparent)!important;backdrop-filter:none;-webkit-backdrop-filter:none;mask-image:none;-webkit-mask-image:none}
 html[data-theme=light] .create-view .timeline-row:not(.timeline-ruler-row) .timeline-label::after,html[data-theme=light] .create-view .editor-tracks.is-scrolled .timeline-row:not(.timeline-ruler-row) .timeline-label::after{background:linear-gradient(90deg,rgba(28,39,55,.15),transparent)!important}
+
+/* Generating state: softly illuminated type over the moving dot field. */
+.create-view .generation-status{left:18px;right:auto;top:16px;bottom:auto;justify-content:flex-start;text-shadow:none}
+.create-view .generation-status-dot{display:none}
+.create-view .generation-status [data-generation-label]{background:linear-gradient(100deg,#7594b3 35%,#f0f8ff 50%,#7594b3 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:generation-label-shimmer 2s linear infinite}
+html[data-theme=light] .create-view .generation-status [data-generation-label]{background-image:linear-gradient(100deg,#5b78a5 35%,#174b99 50%,#5b78a5 65%)}
+@keyframes generation-label-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.create-view .generation-status [data-generation-label]{animation:none}}
 </style><script defer src="https://unpkg.com/lucide@0.468.0"></script><script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script src="./mp4-muxer.js"></script><script src="./stage.js?v=editor-26"></script><script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.10.0/dist/dotlottie-wc.js"></script></head><body><main id="root"></main><script type="module">
-import {render} from './src/js/views/create.js?v=editor-39';
+import {render} from './src/js/views/create.js?v=editor-40';
 const sync=()=>{try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'dark'}catch{}};sync();try{new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch{}
 const root=document.getElementById('root');const sizeEditor=()=>{try{document.documentElement.style.setProperty('--editor-height',Math.max(300,Math.min(580,parent.innerHeight-390))+'px')}catch{}};sizeEditor();try{parent.addEventListener('resize',sizeEditor)}catch{}root.append(render());const resize=()=>{try{if(frameElement)frameElement.style.height=Math.ceil(root.getBoundingClientRect().height)+'px'}catch{}};new ResizeObserver(resize).observe(root);window.addEventListener('load',resize);window.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey)return;const scrollable=e.target.closest('.create-script,.scene-editor-body,.scene-editor-library');if(scrollable&&scrollable.scrollHeight>scrollable.clientHeight)return;try{parent.document.getElementById('mainContent').scrollBy(0,e.deltaY);e.preventDefault()}catch{}},{passive:false});
 </script></body></html>
