@@ -17,7 +17,7 @@ export function scenesToClips(scenes,duration){
   const add=(kind,data)=>result.push({id:makeClipId(),kind,start,end,sourceSceneIndex:i,edits:{...(s.visualEdits?.[kind]||{})},...data});
   if(!s.visualEdits?.background?.hidden)add('background',{backgroundIndex:Number.isFinite(Number(s.bg))?Number(s.bg):14});
   if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
-  if(s.visualType&&s.visualType!=='logo'&&!s.visualEdits?.visual?.hidden)add('visual',{visualType:s.visualType,name:s.libraryName||s.iconName||'',html:s.libraryHtml||null,iconSrc:s.iconSrc||null});
+  if(s.visualType&&s.visualType!=='logo'&&!s.visualEdits?.visual?.hidden)add('visual',{visualType:s.visualType,name:s.libraryName||s.iconName||'',displayName:s.libraryDisplayName||s.iconName||s.libraryName||'',html:s.libraryHtml||null,iconSrc:s.iconSrc||null});
   if(s.logoSrc&&s.logoName&&!s.visualEdits?.logo?.hidden)add('logo',{name:s.logoName,src:s.logoSrc});
  });
  return result;

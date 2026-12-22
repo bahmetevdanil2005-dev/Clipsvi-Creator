@@ -262,11 +262,11 @@ function makeInfo(tpl,A,plan,theme){
    const infoCss=infoBase+"\n.stage,.stage *{font-family:'"+font+"',sans-serif!important}"+"\n.stage{--cv-info-surface:"+(ip?.surface||"#17243a")+";--cv-info-accent:"+(ip?.accent||"#2563eb")+";--cv-info-data:"+(ip?.data||"#28c6b7")+";width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
   const it=makeItem(infoCss,stage);it.local=true;it.dyn=true;return it;
 }
-function makeNewInfographic(id,A,theme){
+function makeNewInfographic(id,A,theme,plan){
   const tpl=A.newInfo?.templates[id];if(!tpl)return null;
-  const holder=document.createElement('div');holder.innerHTML=tpl.html;const stage=holder.firstElementChild;stage.classList.add('is-playing');stage.style.setProperty('--pct-accent',theme?.palettes?.infographic?.accent||theme?.accent||'#438cff');
+  const holder=document.createElement('div');holder.innerHTML=plan?.html||tpl.html;const stage=holder.firstElementChild;stage.classList.add('is-playing');stage.style.setProperty('--pct-accent',theme?.palettes?.infographic?.accent||theme?.accent||'#438cff');
   const font=String(theme?.font||'Montserrat').replace(/["\\]/g,'');
-  const css=A.newInfo.css+"\n:host{display:block;font-family:'"+font+"',sans-serif}.percent-stage{width:240px!important;height:300px!important;aspect-ratio:auto!important;margin:0!important;box-sizing:border-box!important}.percent-stage,.percent-stage *{font-family:'"+font+"',sans-serif!important} .percent-art{width:80%;height:65%}";
+  const css=A.newInfo.css+"\n:host{display:block;font-family:'"+font+"',sans-serif}.percent-stage{width:240px!important;height:300px!important;aspect-ratio:auto!important;margin:0!important;box-sizing:border-box!important}.percent-stage,.percent-stage *{font-family:'"+font+"',sans-serif!important} .percent-art{width:80%;height:65%} .is-auto-infographic .percent-description{width:88%;bottom:10%;text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere} .is-auto-infographic .qty-centered small{white-space:normal;overflow-wrap:anywhere;line-height:1.35;max-width:185px} .is-auto-infographic .topic-text b,.is-auto-infographic .fact-box b,.is-auto-infographic .fact-underline b{font-size:17px!important;line-height:1.2;white-space:normal;overflow-wrap:anywhere} .is-auto-infographic .fact-box,.is-auto-infographic .fact-underline{max-width:185px}";
   const item=makeItem(css,stage);item.local=true;item.dyn=true;const numbers=[...stage.querySelectorAll('[data-count]')].map(node=>({node,target:Number(node.textContent.replace(/[^0-9]/g,''))||0}));if(numbers.length)item.paint=lt=>{const progress=Math.min(1,Math.max(0,lt/1.1)),eased=1-Math.pow(1-progress,3);numbers.forEach(({node,target})=>{node.textContent=Math.round(target*eased).toLocaleString('ru-RU');});};return item;
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
@@ -409,7 +409,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
   function buildEl(k){const p=plans[k],key=p.key;let it;
     if(key==="none"||key==="logo")return null;
-    if(key.slice(0,2)==="n:")it=makeNewInfographic(key.slice(2),A,project.videoTheme);
+    if(key.slice(0,2)==="n:")it=makeNewInfographic(key.slice(2),A,project.videoTheme,p);
     else if(key[0]==="u")it=makeUi(+key.slice(1)-1,A,p);
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p,project.videoTheme):makeIcon(p.icon,redraw,project.videoTheme)}
     else it=p.player?makeCanvasIcon(p.player,project.videoTheme):makeIcon(p.icon,redraw,project.videoTheme);
@@ -496,7 +496,7 @@ function drive(it,lt,playing){
           else if(clip.kind==='visual'){
             const el={kind:clip.visualType,name:clip.name,html:clip.html||undefined,player:clip._player||undefined,slots:[]};
             const plan=planEl({text:clip.text||clip.name||'элемент',el,accents:[]},0,new Set(),A);
-            if(plan.key.slice(0,2)==='n:')item=makeNewInfographic(plan.key.slice(2),A,project.videoTheme);
+            if(plan.key.slice(0,2)==='n:')item=makeNewInfographic(plan.key.slice(2),A,project.videoTheme,plan);
             else if(plan.key[0]==='u')item=makeUi(+plan.key.slice(1)-1,A,plan);
             else if(plan.key.slice(0,2)==='i:'&&A.info){const tpl=A.info.templates.find(x=>x.name===plan.key.slice(2));item=tpl?makeInfo(tpl,A,plan,project.videoTheme):null;}
             else item=plan.player?makeCanvasIcon(plan.player,project.videoTheme):makeIcon(plan.icon,redraw,project.videoTheme);
