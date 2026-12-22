@@ -2421,6 +2421,12 @@
       finally { projectsLoading = false; if (state.activeSection === 'projects') renderMainView(); }
     }
     window.addEventListener('message', event => { if (event.origin === location.origin && event.data?.type === 'clipsvi:projects-updated') projectsLoaded = false; });
+    window.addEventListener('clipsvi:news-to-video', event => {
+      const news=event.detail||{};
+      const prompt=['Создай видео по этой новости:',news.title,news.description,news.source?'Источник: '+news.source:'',news.url].filter(Boolean).join('\n\n');
+      try{sessionStorage.setItem('clipsvi.pending-news-prompt',prompt);}catch(error){showToast('Не удалось передать новость в редактор.');return;}
+      state.activeSection='ai-video';renderNavigation();renderMainView();
+    });
     function renderMainView() {
       const secMeta = SECTIONS.find(s => s.id === state.activeSection);
       const data = I18N[state.lang].sections[state.activeSection];
@@ -2449,7 +2455,7 @@
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=text-formats-4" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=news-text-fix-1" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 

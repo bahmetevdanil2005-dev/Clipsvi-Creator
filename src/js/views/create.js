@@ -549,7 +549,7 @@ export function render(){
   animateFormatElement(controls,controlsBefore);animateFormatElement(preview,previewBefore);animateFormatElement(script,scriptBefore);
   if(result){await mountLivePreview();drawAt(position);}
  });
- resize();drawAt(0);restoreDraft();syncFormatLayout();renderTimeline();
+ resize();drawAt(0);restoreDraft().then(()=>{try{const newsPrompt=sessionStorage.getItem('clipsvi.pending-news-prompt');if(newsPrompt&&root.isConnected){const input=$('[data-prompt]');input.value=newsPrompt;sessionStorage.removeItem('clipsvi.pending-news-prompt');input.dispatchEvent(new Event('input',{bubbles:true}));input.focus({preventScroll:true});}}catch(error){console.warn('Не удалось перенести новость',error);}});syncFormatLayout();renderTimeline();
  function markHtml(text){return esc(text).replace(/\[([^\]\n]+)\]/g,"<mark>[$1]</mark>")+"\n";}
  function syncMirror(ta){const mirror=ta.parentElement?.querySelector(".script-hl-mirror");if(!mirror)return;const cs=getComputedStyle(ta);["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","wordSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"].forEach(key=>{mirror.style[key]=cs[key];});mirror.style.borderStyle="solid";mirror.style.borderColor="transparent";mirror.style.borderRadius=cs.borderRadius;mirror.style.width=ta.offsetWidth+"px";mirror.style.height=ta.offsetHeight+"px";mirror.innerHTML=markHtml(ta.value);mirror.scrollTop=ta.scrollTop;}
  function toggleBracket(ta){
