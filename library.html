@@ -12,11 +12,12 @@
     .percent-stage,.original-infographic-gallery .percent-stage{background:transparent!important;color:var(--text)}
     .percent-card{background:rgba(255,255,255,.035)!important}.pct-ring{background:radial-gradient(circle,#111319 56%,transparent 58%),conic-gradient(var(--pct-accent) 35%,#526073 0)}
     .percent-description{color:var(--muted)}html[data-theme="light"] .pct-ring{background:radial-gradient(circle,#f0f1f3 56%,transparent 58%),conic-gradient(var(--pct-accent) 35%,#dce4ec 0)}
+  .text-format-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.text-format-card{height:170px}.text-format-preview{color:var(--text);font:800 clamp(16px,1.8vw,22px)/1.2 var(--font-main),sans-serif;letter-spacing:-.03em}.text-format-name{position:absolute;left:12px;right:12px;bottom:12px;color:var(--muted);font:600 11px/1.3 var(--font-main),sans-serif}.text-format-card.is-selected .text-format-preview{animation:format-word-in .22s ease-out}@keyframes format-word-in{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){.text-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.text-format-preview{animation:none!important}}
   </style>
 </head>
 <body><main id="library-root"></main>
 <script type="module">
-import {render} from './src/js/views/library.js?v=infographics-video-2';
+import {render} from './src/js/views/library.js?v=text-formats-1';
 const syncTheme=()=>{try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'dark';}catch{document.documentElement.dataset.theme='dark';}};
 syncTheme();try{new MutationObserver(syncTheme).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch{}
 const root=document.getElementById('library-root');
