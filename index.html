@@ -15,6 +15,7 @@
 
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>window.lucide = window.lucide || {createIcons(){}};</script>
 
   <style>
     .library-workspace{display:flex;flex:0 0 auto;flex-direction:column;gap:18px;min-height:0}.library-frame{display:block;flex:0 0 auto;width:100%;height:600px;min-height:0;border:0;background:transparent;overflow:hidden}
@@ -1979,21 +1980,7 @@
 
   <!-- ACCOUNT POPOVER -->
   <div id="accountPopover" class="account-popover" role="dialog" aria-label="Профиль">
-    <div class="account-card-head">
-      <div class="avatar-circle">KF</div>
-      <div class="account-info">
-        <strong data-i18n="account_name">Алексей Громов</strong>
-        <span data-i18n="account_plan">Pro Studio · Активна</span>
-      </div>
-    </div>
-    <button class="btn btn-secondary" style="width:100%; height:38px;" data-toast-key="toast_account">
-      <i data-lucide="user-circle"></i>
-      <span data-i18n="btn_account_info">Информация об аккаунте</span>
-    </button>
-    <button class="btn btn-secondary" style="width:100%; height:38px; color:#ef4444;" data-toast-key="toast_logout">
-      <i data-lucide="log-out"></i>
-      <span data-i18n="btn_logout">Выйти</span>
-    </button>
+    <div class="account-card-head"><div class="account-info"><strong data-i18n="account_name">Аккаунт</strong><span data-i18n="account_plan">В разработке</span></div></div>
   </div>
 
   <!-- OVERLAY BACKDROP -->
@@ -2164,8 +2151,8 @@
       ru: {
         nav_group: 'Студия',
         stage_badge: 'v0.0.2',
-        account_name: 'Алексей Громов',
-        account_plan: 'Pro Studio · Активна',
+        account_name: 'Аккаунт',
+        account_plan: 'В разработке',
         settings_title: 'Настройки',
         setting_theme: 'Тема оформления',
         theme_dark: 'Тёмная',
@@ -2186,11 +2173,11 @@
         toast_theme_light: 'Светлая тема включена',
         toast_palette_applied: 'Медиа-палитра обновлена',
         toast_palette_reset: 'Медиа-палитра сброшена к стандартной',
-        toast_account: 'Открыт профиль: Алексей Громов (Pro Studio)',
-        toast_billing: 'Подписка Pro Studio активна',
-        toast_support: 'Служба поддержки доступна 24/7',
-        toast_privacy: 'Открыта политика конфиденциальности',
-        toast_logout: 'Вы вышли из аккаунта (демо)',
+        toast_account: 'В разработке',
+        toast_billing: 'В разработке',
+        toast_support: 'В разработке',
+        toast_privacy: 'В разработке',
+        toast_logout: 'В разработке',
         sections: {
           projects: { nav: 'Мои проекты', title: 'Мои проекты', subtitle: 'Список всех созданных видео, нарезок и баннеров с быстрым управлением.' },
           'ai-video': { nav: 'Создать AI видео', title: 'Создать AI видео', subtitle: 'Студийный редактор сцены, таймлайн и генерация по текстовому промпту.' },
@@ -2204,8 +2191,8 @@
       en: {
         nav_group: 'Studio',
         stage_badge: 'v0.0.2',
-        account_name: 'Alexey Gromov',
-        account_plan: 'Pro Studio · Active',
+        account_name: 'Account',
+        account_plan: 'In development',
         settings_title: 'Settings',
         setting_theme: 'Theme',
         theme_dark: 'Dark',
@@ -2226,11 +2213,11 @@
         toast_theme_light: 'Light theme enabled',
         toast_palette_applied: 'Media palette updated',
         toast_palette_reset: 'Media palette reset to default',
-        toast_account: 'Profile: Alexey Gromov (Pro Studio)',
-        toast_billing: 'Pro Studio subscription is active',
-        toast_support: 'Support is available 24/7',
-        toast_privacy: 'Opened privacy policy',
-        toast_logout: 'Signed out (demo)',
+        toast_account: 'In development',
+        toast_billing: 'In development',
+        toast_support: 'In development',
+        toast_privacy: 'In development',
+        toast_logout: 'In development',
         sections: {
           projects: { nav: 'My Projects', title: 'My Projects', subtitle: 'All your created videos, clips, and banners with quick actions.' },
           'ai-video': { nav: 'Create AI Video', title: 'Create AI Video', subtitle: 'Scene editor, timeline tracks, and prompt-driven video generation.' },
@@ -2254,15 +2241,6 @@
       uploadedImageUrl: null,
       // Unique section states
       projects: [],
-      aiClips: [
-        { id: 'v1', track: 'video', label: 'Сцена 1 · Город на закате', width: '44%' },
-        { id: 'v2', track: 'video', label: 'Сцена 2 · Крупный план', width: '36%' }
-      ],
-      isRecording: false,
-      voices: [
-        { id: 1, name: 'Мой основной голос (RU)', duration: '01:12', quality: '99%' },
-        { id: 2, name: 'Диктор для Shorts', duration: '00:54', quality: '97%' }
-      ],
       libraryTab: 'all',
       radarSources: {
         tech: true,
@@ -2459,155 +2437,14 @@
         return;
       }
 
-      if (state.activeSection === 'clips') {
-        elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-              <button class="btn btn-primary" id="btnNewClipJob"><i data-lucide="sparkles"></i><span>Запустить AI-анализ</span></button>
-            </div>
-
-            <div class="upload-dropzone" id="clipsDropzone">
-              <div class="placeholder-icon-box" style="width:48px;height:48px;"><i data-lucide="upload-cloud"></i></div>
-              <strong style="font-size:15px;">Закиньте длинное видео сюда</strong>
-              <span style="font-size:13px; color:var(--text-secondary);">MP4, MOV, MKV или ссылка YouTube · AI найдёт самые интересные моменты</span>
-            </div>
-
-            <div class="clips-controls-grid">
-              <button class="control-chip" data-toast-msg="Выбор рекламного баннера"><span>Баннеры</span><strong>Включены</strong></button>
-              <button class="control-chip" data-toast-msg="Анимация субтитров: Поп-ап"><span>Анимация</span><strong>Поп-ап</strong></button>
-              <button class="control-chip" data-toast-msg="Цвет и шрифт синхронизированы"><span>Шрифт / Цвет</span><strong>${state.videoFont}</strong></button>
-              <button class="control-chip" data-toast-msg="Озвучка субтитров активна"><span>Озвучка</span><strong>AI Голос</strong></button>
-            </div>
-
-            <div class="feature-grid">
-              <article class="feature-card is-media-scoped">
-                <div class="feature-card-top">
-                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
-                  <span class="status-badge">Интерес: 96%</span>
-                </div>
-                <h4>Клип #1 · Главный инсайт</h4>
-                <p>00:12:40 – 00:13:28 · Автосубтитры, баннер снизу, озвучка готова.</p>
-              </article>
-              <article class="feature-card is-media-scoped">
-                <div class="feature-card-top">
-                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
-                  <span class="status-badge">Интерес: 91%</span>
-                </div>
-                <h4>Клип #2 · Спорный момент</h4>
-                <p>00:24:15 – 00:25:01 · Динамичные титры и кадрирование 9:16.</p>
-              </article>
-              <article class="feature-card is-media-scoped">
-                <div class="feature-card-top">
-                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
-                  <span class="status-badge">Интерес: 88%</span>
-                </div>
-                <h4>Клип #3 · Совет финала</h4>
-                <p>00:41:02 – 00:41:50 · Готов к скачиванию и публикации.</p>
-              </article>
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-        document.getElementById('clipsDropzone')?.addEventListener('click', () => showToast('Выберите длинное видео для анализа'));
-        document.getElementById('btnNewClipJob')?.addEventListener('click', () => showToast('AI анализирует видео и подбирает нарезки...'));
-        elMainContent.querySelectorAll('[data-toast-msg]').forEach(b => b.addEventListener('click', () => showToast(b.dataset.toastMsg)));
-        return;
-      }
-
-      if (state.activeSection === 'voice') {
-        elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-            </div>
-
-            <div class="voice-recorder-card">
-              <div class="waveform-bars ${state.isRecording ? 'is-recording' : ''}">
-                ${Array.from({ length: 18 }).map(() => `<span class="wave-bar"></span>`).join('')}
-              </div>
-              <h3 style="font-size:17px;">${state.isRecording ? 'Идёт запись образца голоса...' : 'Разрешите доступ к микрофону для клонирования'}</h3>
-              <p style="font-size:13px; color:var(--text-secondary); max-width:460px;">Прочитайте любой текст 30–60 секунд. ИИ идеально скопирует ваш тембр и интонации.</p>
-              <button class="btn btn-primary" id="btnToggleRecord">
-                <i data-lucide="${state.isRecording ? 'square' : 'mic'}"></i>
-                <span>${state.isRecording ? 'Остановить запись' : 'Разрешить и начать запись'}</span>
-              </button>
-            </div>
-
-            <div class="projects-list">
-              ${state.voices.map(v => `
-                <article class="project-row">
-                  <div class="project-row-left">
-                    <div class="project-thumb" style="width:44px;"><i data-lucide="audio-waveform"></i></div>
-                    <div class="project-meta">
-                      <strong>${v.name}</strong>
-                      <span>Длина: ${v.duration} · Точность клона: ${v.quality}</span>
-                    </div>
-                  </div>
-                  <div class="project-actions">
-                    <button class="icon-action" title="Прослушать" data-voice-play="${v.id}"><i data-lucide="play"></i></button>
-                    <button class="icon-action" title="Использовать в видео" data-voice-use="${v.id}"><i data-lucide="check"></i></button>
-                  </div>
-                </article>
-              `).join('')}
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-        document.getElementById('btnToggleRecord')?.addEventListener('click', () => {
-          state.isRecording = !state.isRecording;
-          renderMainView();
-          showToast(state.isRecording ? 'Микрофон активен, запись идёт' : 'Образец сохранён для обучения ИИ');
-        });
-        elMainContent.querySelectorAll('[data-voice-play]').forEach(b => b.addEventListener('click', () => showToast('Воспроизведение образца голоса')));
-        elMainContent.querySelectorAll('[data-voice-use]').forEach(b => b.addEventListener('click', () => showToast('Голос выбран для озвучки')));
-        return;
-      }
-
-      if (state.activeSection === 'banner-ad') {
-        elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
-            <div class="view-header">
-              <div class="view-title-wrap">
-                <h1 class="view-title">${data.title}</h1>
-                <p class="view-subtitle">${data.subtitle}</p>
-              </div>
-              <button class="btn btn-primary" id="btnAttachBanner">
-                <i data-lucide="plus-circle"></i>
-                <span>Добавить в нарезки и видео</span>
-              </button>
-            </div>
-
-            <div class="banner-studio-grid">
-              <div class="banner-preview-frame">
-                <span class="media-badge">Предпросмотр баннера · ${state.mediaAccent.toUpperCase()}</span>
-                <div style="font-family:var(--video-font); font-size:20px; color:var(--text-primary);">Ваш продукт здесь</div>
-                <p style="font-size:13px; color:var(--text-secondary);">Готов к встраиванию в любой ролик, нарезку или AI-сцену</p>
-              </div>
-              <div class="feature-card" style="justify-content:center; gap:12px;">
-                <h4>Загрузка или создание</h4>
-                <p>Загрузите готовый баннер (PNG, MP4, GIF) или соберите новый под свой бренд.</p>
-                <button class="btn btn-secondary" id="btnUploadBanner"><i data-lucide="upload"></i><span>Загрузить файл баннера</span></button>
-                <button class="btn btn-secondary" id="btnGenBanner"><i data-lucide="wand-2"></i><span>Сгенерировать с AI</span></button>
-              </div>
-            </div>
-          </div>
-        `;
-        lucide.createIcons({ root: elMainContent });
-        document.getElementById('btnAttachBanner')?.addEventListener('click', () => showToast('Баннер сохранён и доступен во всех редакторах'));
-        document.getElementById('btnUploadBanner')?.addEventListener('click', () => showToast('Выберите файл баннера для загрузки'));
-        document.getElementById('btnGenBanner')?.addEventListener('click', () => showToast('Генерация рекламного баннера запущена'));
+      if (['clips','voice','banner-ad'].includes(state.activeSection)) {
+        elMainContent.innerHTML = `<div class="view-enter"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1></div></div><div class="placeholder-hero"><div class="placeholder-icon-box"><i data-lucide="${secMeta.icon}"></i></div><h3>${state.lang === 'ru' ? 'В разработке' : 'In development'}</h3></div></div>`;
+        lucide.createIcons({root:elMainContent});
         return;
       }
 
       if (state.activeSection === 'library') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./library.html?v=format-motion-1" title="Библиотека Clipsvi" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./library.html?v=under-development-1" title="Библиотека Clipsvi" scrolling="no"></iframe></div>`;
         return;
       }
 
