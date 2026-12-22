@@ -1,0 +1,10 @@
+// Shared timing for preview and the final audio mix.
+(function(){
+ function valid(clips,states){return (clips||[]).filter(c=>c.file instanceof Blob&&!c.hidden&&states?.[c.kind]?.visible!==false&&c.end>c.start);}
+ function player(){const pool=new Map();return {
+  sync(clips,states,time,playing){const active=new Set();for(const c of valid(clips,states)){if(time<c.start||time>=c.end)continue;active.add(c.id);let p=pool.get(c.id);if(!p||p.file!==c.file){if(p){p.el.pause();URL.revokeObjectURL(p.url);}const url=URL.createObjectURL(c.file),el=new Audio(url);el.preload='auto';p={el,url,file:c.file};pool.set(c.id,p);}const target=Math.max(0,(Number(c.sourceOffset)||0)+time-c.start);p.el.volume=Math.max(0,Math.min(1,Number(c.volume??1)));if(Number.isFinite(p.el.duration)&&Math.abs(p.el.currentTime-target)>.18){try{p.el.currentTime=Math.min(target,p.el.duration-.001);}catch{}}if(playing&&p.el.paused)p.el.play().catch(()=>{});if(!playing&&!p.el.paused)p.el.pause();}for(const [id,p] of pool)if(!active.has(id))p.el.pause();},
+  dispose(){for(const p of pool.values()){p.el.pause();URL.revokeObjectURL(p.url);}pool.clear();}
+ };}
+ async function mix(clips,states,duration,sampleRate=48000){const list=valid(clips,states);if(!list.length)return null;const length=Math.max(1,Math.ceil(duration*sampleRate)),ctx=new OfflineAudioContext(2,length,sampleRate);for(const clip of list){let buffer;try{buffer=await ctx.decodeAudioData(await clip.file.arrayBuffer());}catch(e){throw Error('Не удалось декодировать аудио: '+(clip.name||'файл'));}const offset=Math.max(0,Number(clip.sourceOffset)||0),start=Math.max(0,Number(clip.start)||0),len=Math.min(clip.end-start,buffer.duration-offset,duration-start);if(len<=0)continue;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(1,Number(clip.volume??1)));source.connect(gain);gain.connect(ctx.destination);source.start(start,offset,len);}return ctx.startRendering();}
+ window.ClipsviAudio={player,mix};
+})();

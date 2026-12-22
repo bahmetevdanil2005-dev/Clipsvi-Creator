@@ -501,7 +501,7 @@ function drive(it,lt,playing){
     if(Array.isArray(project.trackClips)){
       const now=mediaTime(t);
       for(const clip of project.trackClips){
-        if(clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||now<clip.start||now>=clip.end)continue;
+        if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||now<clip.start||now>=clip.end)continue;
         let chunk=0,groups=null,chunkStart=0;
         if(clip.kind==='subtitle'){
           groups=chunks(String(clip.text||'').trim().split(/\s+/).filter(w=>strip(w)));
@@ -536,7 +536,7 @@ function drive(it,lt,playing){
           it.placed=true;if(it.acc?.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true;}
         }
         it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;
-        place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5+(Number(clip.layer)||0)*10:4+(Number(clip.layer)||0)*10);
+        place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4);
         it.host.style.visibility='visible';it.editHidden=false;
       }
     }else if(!ctrl?.solo){
@@ -561,7 +561,7 @@ function drive(it,lt,playing){
       if(rest<3.2)keep("el:"+(k+1),()=>useEl(k+1));
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
     }
-    for(const clip of project.mediaClips||[]){const it=mediaPool.get(clip.id),key='media:'+clip.id;if(!it||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'media',clip.id)||mediaTime(t)<clip.start||mediaTime(t)>=clip.end)continue;if(!mounted.has(key)){it.key=key;it.t0=clip.start;world.appendChild(it.host);mounted.set(key,it);}want.add(key);it.pre=false;it.host.style.visibility='visible';const bg=clip.mode==='background';if(it.mode!==clip.mode){it.node.style.width=bg?WR+'px':'240px';it.node.style.height=bg?HR+'px':'auto';it.node.style.objectFit=bg?'cover':'';it.placed=false;it.baseBox=null;it.mode=clip.mode;}it.node.style.borderRadius=bg?'0':Math.max(0,Math.min(50,Number(clip.radius)||0))+'%';if(!it.placed){if(bg)place(it,0,0,1,2);else fitIn(it,{x:WR*.1,y:HR*.12,w:WR*.8,h:HR*.65},2);it.placed=true;}it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),bg?2:6+(Number(clip.layer)||0)*10);if(!ctrl?.exporting)it.preview(mediaTime(t),!!playing);}
+    for(const clip of project.mediaClips||[]){const it=mediaPool.get(clip.id),key='media:'+clip.id;if(!it||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'media',clip.id)||mediaTime(t)<clip.start||mediaTime(t)>=clip.end)continue;if(!mounted.has(key)){it.key=key;it.t0=clip.start;world.appendChild(it.host);mounted.set(key,it);}want.add(key);it.pre=false;it.host.style.visibility='visible';const bg=clip.mode==='background';if(it.mode!==clip.mode){it.node.style.width=bg?WR+'px':'240px';it.node.style.height=bg?HR+'px':'auto';it.node.style.objectFit=bg?'cover':'';it.placed=false;it.baseBox=null;it.mode=clip.mode;}it.node.style.borderRadius=bg?'0':Math.max(0,Math.min(50,Number(clip.radius)||0))+'%';if(!it.placed){if(bg)place(it,0,0,1,2);else fitIn(it,{x:WR*.1,y:HR*.12,w:WR*.8,h:HR*.65},2);it.placed=true;}it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;place(it,base.x+(Number(edit.dx)||0)*WR,base.y+(Number(edit.dy)||0)*HR,base.s*(Number(edit.scale)||1),bg?2:6);if(!ctrl?.exporting)it.preview(mediaTime(t),!!playing);}
     for(const [key,it] of [...mounted]){if(!want.has(key)){if(it.mediaSource?.pause)it.mediaSource.pause();it.host.remove();mounted.delete(key)}}
     const edits=project.script.segments[k]?.visualEdits||{};
     for(const it of mounted.values()){
@@ -653,20 +653,21 @@ async function exportVideo(ctrl,project,audio,btn,status){
   if(!window.VideoEncoder||typeof Mp4Muxer==="undefined"){status.textContent="Экспорт mp4 не поддерживается этим браузером: нужен Chrome, Edge или Safari 16.4+";return}
   btn.disabled=true;audio.pause();const resume=audio.currentTime||0;
   try{
-    const fps=30,dur=audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,N=Math.ceil(dur*fps),{W,H}=ctrl;
+    const fps=30,dur=project.seconds||20,stageDur=audio.duration>0&&isFinite(audio.duration)?audio.duration:dur,N=Math.ceil(dur*fps),{W,H}=ctrl;
     status.textContent="Подготовка шрифтов…";const fonts=await fontCss(themeFonts(project.videoTheme));ctrl.exporting=true;ctrl.setQ(ctrl.S);
     let vc=null;for(const c of [{codec:"avc1.640032",mux:"avc"},{codec:"vp09.00.40.08",mux:"vp9"}]){const cfg={codec:c.codec,width:W,height:H,bitrate:8e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vc={cfg,mux:c.mux};break}}catch(_){}}
     if(!vc)throw new Error("Браузер не умеет кодировать видео");
-    let abuf=null;if(project.hasVoice!==false&&window.AudioEncoder){try{abuf=await new OfflineAudioContext(1,1,48000).decodeAudioData(await project.audioBlob.arrayBuffer())}catch(_){}}
-    let ac=null;if(abuf){for(const c of [{codec:"mp4a.40.2",mux:"aac"},{codec:"opus",mux:"opus"}]){const cfg={codec:c.codec,sampleRate:48000,numberOfChannels:1,bitrate:96000};try{if((await AudioEncoder.isConfigSupported(cfg)).supported){ac={cfg,mux:c.mux};break}}catch(_){}}}
-    const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:vc.mux,width:W,height:H,frameRate:fps},audio:ac?{codec:ac.mux,numberOfChannels:1,sampleRate:48000}:undefined,fastStart:"in-memory"});
+    const hasAudio=(project.audioClips||[]).some(c=>c.file instanceof Blob&&!c.hidden&&project.trackStates?.[c.kind]?.visible!==false);if(hasAudio&&!window.AudioEncoder)throw new Error("Браузер не поддерживает кодирование звука");let abuf=null;if(hasAudio)abuf=await window.ClipsviAudio.mix(project.audioClips,project.trackStates||{},dur);
+    let ac=null;if(abuf){for(const c of [{codec:"mp4a.40.2",mux:"aac"},{codec:"opus",mux:"opus"}]){const cfg={codec:c.codec,sampleRate:48000,numberOfChannels:2,bitrate:128000};try{if((await AudioEncoder.isConfigSupported(cfg)).supported){ac={cfg,mux:c.mux};break}}catch(_){}}}
+    if(abuf&&!ac)throw new Error("Браузер не поддерживает кодирование звука для MP4");
+    const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:vc.mux,width:W,height:H,frameRate:fps},audio:ac?{codec:ac.mux,numberOfChannels:2,sampleRate:48000}:undefined,fastStart:"in-memory"});
     let fail=null;const venc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{fail=e}});venc.configure(vc.cfg);
-    let aenc=null;if(ac){aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>console.warn(e)});aenc.configure(ac.cfg);
-      const d=abuf.getChannelData(0),step=4800;for(let o=0;o<d.length;o+=step){const part=d.slice(o,Math.min(d.length,o+step));aenc.encode(new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:part.length,numberOfChannels:1,timestamp:Math.round(o/48000*1e6),data:part}))}}
+    let aenc=null;if(ac){aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>{fail=e}});aenc.configure(ac.cfg);
+      const left=abuf.getChannelData(0),right=abuf.getChannelData(1),step=4800;for(let o=0;o<left.length;o+=step){const count=Math.min(step,left.length-o),part=new Float32Array(count*2);part.set(left.subarray(o,o+count),0);part.set(right.subarray(o,o+count),count);const frame=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:count,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data:part});aenc.encode(frame);frame.close();}}
     const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const g=canvas.getContext("2d"),t0=performance.now();
     for(let i=0;i<N;i++){
       if(fail)throw fail;
-      ctrl.setTime(i/fps);await ctrl.prepareMedia(i/fps);const items=ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
+      const frameTime=i/fps*stageDur/dur;ctrl.setTime(frameTime);await ctrl.prepareMedia(frameTime);const items=ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
       await renderFrame(ctrl,fonts,g,items);
       const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});venc.encode(f,{keyFrame:i%60===0});f.close();
       while(venc.encodeQueueSize>6)await sleep(5);
