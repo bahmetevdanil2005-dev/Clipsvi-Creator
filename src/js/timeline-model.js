@@ -45,3 +45,17 @@ export function timelineTimeFromClientX(clientX,viewportLeft,scrollLeft,origin,w
  if(!Number.isFinite(width)||width<=0||!Number.isFinite(duration)||duration<=0)return 0;
  return Math.max(0,Math.min(duration,((clientX-viewportLeft+scrollLeft-origin)/width)*duration));
 }
+
+// Transfer approximate word boundaries to unchanged subtitle clips; preserve manual edits.
+export function applyNarrationTimings(clips, scenes){
+ const clean=value=>String(value||'').toLocaleUpperCase('ru-RU').replace(/[^\p{L}\p{N}]/gu,'');
+ for(let i=0;i<scenes.length;i++){
+  const scene=scenes[i],words=scene.subtitle?.words||[],times=scene.subtitle?.timings||[],start=Number(scene.subtitle?.sceneStart);
+  if(!words.length||times.length!==words.length||!Number.isFinite(start))continue;
+  const items=clips.filter(c=>c.sourceSceneIndex===i&&['subtitle','accent'].includes(c.kind)).sort((a,b)=>(a.sourceRelativeStart??0)-(b.sourceRelativeStart??0));
+  let cursor=0;const matches=[];let valid=true;
+  for(const clip of items){const tokens=String(clip.text||'').trim().split(/\s+/u).map(clean).filter(Boolean);if(!tokens.length||tokens.some((word,j)=>word!==clean(words[cursor+j]))){valid=false;break;}matches.push({clip,from:cursor,to:cursor+tokens.length,tokens});cursor+=tokens.length;}
+  if(!valid||cursor!==words.length)continue;
+  for(const {clip,from,to,tokens} of matches){if(clip.manuallyTimed)continue;const a=times[from].start,b=times[to-1].end,span=b-a;if(!(span>0))continue;clip.start=start+a;clip.end=start+b;clip.wordTiming={tokens,starts:times.slice(from,to).map(t=>Math.max(0,Math.min(1,(t.start-a)/span)))};}
+ }
+}

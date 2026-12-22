@@ -507,7 +507,9 @@ function drive(it,lt,playing){
           groups=chunks(String(clip.text||'').trim().split(/\s+/).filter(w=>strip(w)));
           if(!groups.length)continue;
           const progress=Math.max(0,Math.min(.999999,(now-clip.start)/Math.max(.001,clip.end-clip.start)));
-          chunk=Math.min(groups.length-1,Math.floor(progress*groups.length));chunkStart=(clip.end-clip.start)*chunk/groups.length;
+          const tokens=groups.flat().map(word=>strip(word).toLocaleUpperCase('ru-RU').replace(/[^\p{L}\p{N}]/gu,'')),timing=clip.wordTiming;
+          if(timing&&Array.isArray(timing.starts)&&tokens.length===timing.starts.length&&tokens.every((word,i)=>word===timing.tokens?.[i])){let offset=0;const starts=groups.map(group=>{const at=Number(timing.starts[offset])||0;offset+=group.length;return at;});chunk=starts.reduce((found,at,i)=>progress>=at?i:found,0);chunkStart=(clip.end-clip.start)*starts[chunk];}
+          else{const weights=groups.map(group=>group.reduce((sum,word)=>sum+wt(word),0)),total=weights.reduce((a,b)=>a+b,0)||1;let at=0;for(let i=0;i<groups.length;i++){if(progress>=at/total){chunk=i;chunkStart=(clip.end-clip.start)*at/total;}at+=weights[i];}}
         }
         const key='track:'+clip.id+(groups?':'+chunk:'');
         const it=ensure(key,()=>{
