@@ -541,7 +541,7 @@ function drive(it,lt,playing){
       const backgrounds=project.trackClips.filter(c=>c.kind==='background'&&!c.hidden&&project.trackStates?.background?.visible!==false).slice().sort((a,b)=>a.start-b.start);
       for(const clip of project.trackClips){
         const bgIndex=clip.kind==='background'?backgrounds.indexOf(clip):-1,previous=bgIndex>0?backgrounds[bgIndex-1]:null;
-        const mode=clip.transition&&clip.transition!=='auto'?clip.transition:previous&&previous.backgroundIndex===clip.backgroundIndex?['camera-left','camera-up','camera-right','camera-down','camera-diagonal'][bgIndex%5]:['left','down','right','up'][bgIndex%4];const isCamera=mode.startsWith('camera-');const isIncoming=!!previous&&mode!=='none'&&!isCamera&&Math.abs(previous.end-clip.start)<.06&&now>=clip.start-.42&&now<clip.start;
+        const mode=bgIndex<0?'none':clip.transition&&clip.transition!=='auto'?clip.transition:previous&&previous.backgroundIndex===clip.backgroundIndex?['camera-left','camera-up','camera-right','camera-down','camera-diagonal'][bgIndex%5]:['left','down','right','up'][bgIndex%4];const isCamera=mode.startsWith('camera-');const isIncoming=!!previous&&mode!=='none'&&!isCamera&&Math.abs(previous.end-clip.start)<.06&&now>=clip.start-.42&&now<clip.start;
         if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||(!isIncoming&&now<clip.start)||now>=clip.end)continue;
         let chunk=0,groups=null,chunkStart=0;
         if(clip.kind==='subtitle'){
