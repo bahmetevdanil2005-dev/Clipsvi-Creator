@@ -600,9 +600,9 @@ function drive(it,lt,playing){
         if(clip.kind==='background'){
           const next=backgrounds[bgIndex+1],enter=isIncoming,leave=next&&Math.abs(clip.end-next.start)<.06&&now>=next.start-.42&&now<next.start;
           const boundary=enter?clip.start:leave?next.start:null;
-          if(boundary!==null){const p=cl((now-(boundary-.42))/.42),q=p*p*(3-2*p),vertical=((enter?bgIndex:bgIndex+1)%2===0),offset=(enter?1-q:-q);if(vertical)y+=offset*HR;else x+=offset*WR;z=enter?3:2;}
+          if(boundary!==null){const p=cl((now-(boundary-.42))/.42),q=p*p*(3-2*p),direction=(enter?bgIndex:bgIndex+1)%4,offset=(enter?1-q:-q)*(direction>=2?-1:1);if(direction%2)y+=offset*HR;else x+=offset*WR;z=enter?3:2;}
           const zoom=1.04+Math.min(.04,Math.max(0,now-clip.start)*.008);x-=WR*(zoom-1)/2;y-=HR*(zoom-1)/2;scale*=zoom;
-        }else if(clip.kind==='visual'&&!clip.manuallyTimed){const age=Math.max(0,now-clip.start);y+=Math.sin(age*.65)*HR*.002;}
+        }else if(['visual','subtitle','accent'].includes(clip.kind)&&!clip.manuallyTimed){const age=Math.max(0,now-clip.start),p=cl(age/.35),q=1-(1-p)**3,direction=(Number(clip.sourceSceneIndex)||0)%4,amount=(1-q)*12;if(direction===0)x+=amount;else if(direction===1)x-=amount;else if(direction===2)y+=amount;else y-=amount;if(clip.kind==='visual')y+=Math.sin(age*.65)*HR*.002;it.host.style.opacity=String(q);}
         place(it,x,y,scale,z);
         it.host.style.visibility='visible';it.editHidden=false;
       }
