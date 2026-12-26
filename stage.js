@@ -538,8 +538,11 @@ function drive(it,lt,playing){
     const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility=pre?"hidden":"visible";return it};
     if(Array.isArray(project.trackClips)){
       const now=mediaTime(t);
+      const backgrounds=project.trackClips.filter(c=>c.kind==='background'&&!c.hidden&&project.trackStates?.background?.visible!==false).slice().sort((a,b)=>a.start-b.start);
       for(const clip of project.trackClips){
-        if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||now<clip.start||now>=clip.end)continue;
+        const bgIndex=clip.kind==='background'?backgrounds.indexOf(clip):-1,previous=bgIndex>0?backgrounds[bgIndex-1]:null;
+        const isIncoming=!!previous&&Math.abs(previous.end-clip.start)<.06&&now>=clip.start-.42&&now<clip.start;
+        if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||(!isIncoming&&now<clip.start)||now>=clip.end)continue;
         let chunk=0,groups=null,chunkStart=0;
         if(clip.kind==='subtitle'){
           const units=chunks(String(clip.text||'').trim().split(/\s+/).filter(w=>strip(w)));
@@ -593,7 +596,14 @@ function drive(it,lt,playing){
           scale=Math.min(scale,(WR-2*marginX)/width,(HR-2*marginY)/height);
           x=Math.max(marginX,Math.min(WR-marginX-width*scale,x));y=Math.max(marginY,Math.min(HR-marginY-height*scale,y));
         }
-        place(it,x,y,scale,clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4);
+        let z=clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4;
+        if(clip.kind==='background'){
+          const next=backgrounds[bgIndex+1],enter=isIncoming,leave=next&&Math.abs(clip.end-next.start)<.06&&now>=next.start-.42&&now<next.start;
+          const boundary=enter?clip.start:leave?next.start:null;
+          if(boundary!==null){const p=cl((now-(boundary-.42))/.42),q=p*p*(3-2*p),vertical=((enter?bgIndex:bgIndex+1)%2===0),offset=(enter?1-q:-q);if(vertical)y+=offset*HR;else x+=offset*WR;z=enter?3:2;}
+          const zoom=1.04+Math.min(.04,Math.max(0,now-clip.start)*.008);x-=WR*(zoom-1)/2;y-=HR*(zoom-1)/2;scale*=zoom;
+        }else if(clip.kind==='visual'&&!clip.manuallyTimed){const age=Math.max(0,now-clip.start);y+=Math.sin(age*.65)*HR*.002;}
+        place(it,x,y,scale,z);
         it.host.style.visibility='visible';it.editHidden=false;
       }
     }else if(!ctrl?.solo){
