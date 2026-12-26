@@ -539,10 +539,17 @@ function drive(it,lt,playing){
     if(Array.isArray(project.trackClips)){
       const now=mediaTime(t);
       const backgrounds=project.trackClips.filter(c=>c.kind==='background'&&!c.hidden&&project.trackStates?.background?.visible!==false).slice().sort((a,b)=>a.start-b.start);
+      const cameraDirections={'camera-left':[-1,0],'camera-right':[1,0],'camera-up':[0,-1],'camera-down':[0,1],'camera-up-left':[-1,-1],'camera-up-right':[1,-1],'camera-down-left':[-1,1],'camera-down-right':[1,1],'camera-diagonal':[-1,-1]};
+      const cameraNames=Object.keys(cameraDirections).filter(name=>name!=='camera-diagonal');
+      const modeFor=(clip,index)=>index<1?'none':clip.transition&&clip.transition!=='auto'?clip.transition:backgrounds[index-1].backgroundIndex===clip.backgroundIndex?cameraNames[(index-1)%cameraNames.length]:['left','down','right','up'][index%4];
+      const links=backgrounds.map((bg,index)=>{const prev=backgrounds[index-1],mode=modeFor(bg,index);return prev&&prev.backgroundIndex===bg.backgroundIndex&&Math.abs(prev.end-bg.start)<.06&&cameraDirections[mode]?{previous:prev,next:bg,time:bg.start,vector:cameraDirections[mode]}:null;});
+      const activeCamera=links.find(link=>link&&now>=link.time-.5&&now<link.time)||null;
       for(const clip of project.trackClips){
         const bgIndex=clip.kind==='background'?backgrounds.indexOf(clip):-1,previous=bgIndex>0?backgrounds[bgIndex-1]:null;
-        const mode=bgIndex<0?'none':clip.transition&&clip.transition!=='auto'?clip.transition:previous&&previous.backgroundIndex===clip.backgroundIndex?['camera-left','camera-up','camera-right','camera-down','camera-diagonal'][bgIndex%5]:['left','down','right','up'][bgIndex%4];const isCamera=mode.startsWith('camera-');const isIncoming=!!previous&&mode!=='none'&&!isCamera&&Math.abs(previous.end-clip.start)<.06&&now>=clip.start-.42&&now<clip.start;
-        if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||(!isIncoming&&now<clip.start)||now>=clip.end)continue;
+        const mode=bgIndex<0?'none':modeFor(clip,bgIndex),isCamera=!!cameraDirections[mode],isIncoming=!!previous&&mode!=='none'&&!isCamera&&Math.abs(previous.end-clip.start)<.06&&now>=clip.start-.42&&now<clip.start;
+        const incomingCamera=activeCamera&&clip.kind!=='background'&&clip.sourceSceneIndex!=null&&clip.sourceSceneIndex===activeCamera.next.sourceSceneIndex&&Math.abs(clip.start-activeCamera.time)<.08&&now<clip.start;
+        if(['voice','music','effect'].includes(clip.kind)||clip.hidden||project.trackStates?.[clip.kind]?.visible===false||!soloAllows(ctrl?.solo,'track',clip.id)||(!isIncoming&&!incomingCamera&&now<clip.start)||now>=clip.end)continue;
+        let chainStart=bgIndex,chainEnd=bgIndex;if(bgIndex>=0){while(chainStart>0&&links[chainStart])chainStart--;while(chainEnd+1<backgrounds.length&&links[chainEnd+1])chainEnd++;}
         let chunk=0,groups=null,chunkStart=0;
         if(clip.kind==='subtitle'){
           const units=chunks(String(clip.text||'').trim().split(/\s+/).filter(w=>strip(w)));
@@ -557,7 +564,7 @@ function drive(it,lt,playing){
           if(timing&&Array.isArray(timing.starts)&&tokens.length===timing.starts.length&&tokens.every((word,i)=>word===timing.tokens?.[i])){let offset=0;const starts=groups.map(group=>{const at=Number(timing.starts[offset])||0;offset+=group.length;return at;});chunk=starts.reduce((found,at,i)=>progress>=at?i:found,0);chunkStart=(clip.end-clip.start)*starts[chunk];}
           else{const weights=groups.map(group=>group.reduce((sum,word)=>sum+wt(word),0)),total=weights.reduce((a,b)=>a+b,0)||1;let at=0;for(let i=0;i<groups.length;i++){if(progress>=at/total){chunk=i;chunkStart=(clip.end-clip.start)*at/total;}at+=weights[i];}}
         }
-        const key='track:'+clip.id+(groups?':'+clip._textFormat+':'+chunk:'');
+        const key='track:'+(bgIndex>=0&&chainEnd>chainStart?backgrounds[chainStart].id:clip.id)+(groups?':'+clip._textFormat+':'+chunk:'');
         const it=ensure(key,()=>{
           let item;
           if(clip.kind==='background'){const bg=makeBg(Number(clip.backgroundIndex)||0,WR,HR,Q,A,project.videoTheme);item=makeItem(bg.css+'\n.background-stage{border-radius:0!important;box-shadow:none!important;border:0!important}',bg.node);item.bg=bg;}
@@ -578,7 +585,7 @@ function drive(it,lt,playing){
           if(!item){const empty=document.createElement('div');item=makeItem('',empty);}
           item.trackClip=clip;item.local=true;return item;
         },0);
-        it.trackClip=clip;it.localTime=Math.max(0,now-clip.start-chunkStart);mark(key,it);
+        it.trackClip=clip;it.localTime=Math.max(0,now-(bgIndex>=0&&chainEnd>chainStart?backgrounds[chainStart].start:clip.start)-chunkStart);mark(key,it);
         const peerKind=clip.kind==='logo'?'visual':clip.kind==='visual'?'logo':null;
         const shared=!!peerKind&&project.trackClips.some(other=>other.kind===peerKind&&!other.hidden&&project.trackStates?.[peerKind]?.visible!==false&&now>=other.start&&now<other.end);
         const logoCount=clip.kind==='logo'?project.trackClips.filter(other=>other.kind==='logo'&&!other.hidden&&now>=other.start&&now<other.end).length:0;if(peerKind&&(it.layoutShared!==shared||it.layoutLogoCount!==logoCount)){it.layoutShared=shared;it.layoutLogoCount=logoCount;it.placed=false;it.baseBox=null;}
@@ -598,11 +605,12 @@ function drive(it,lt,playing){
         }
         let z=clip.kind==='background'?2:(clip.kind==='subtitle'||clip.kind==='accent')?5:4;
         if(clip.kind==='background'){
-          const next=backgrounds[bgIndex+1],nextMode=next?(next.transition&&next.transition!=='auto'?next.transition:next.backgroundIndex===clip.backgroundIndex?['camera-left','camera-up','camera-right','camera-down','camera-diagonal'][(bgIndex+1)%5]:['left','down','right','up'][(bgIndex+1)%4]):'none',enter=isIncoming,leave=next&&nextMode!=='none'&&!nextMode.startsWith('camera-')&&Math.abs(clip.end-next.start)<.06&&now>=next.start-.42&&now<next.start;
+          const next=backgrounds[bgIndex+1],nextMode=next?modeFor(next,bgIndex+1):'none',enter=isIncoming,leave=next&&nextMode!=='none'&&!nextMode.startsWith('camera-')&&Math.abs(clip.end-next.start)<.06&&now>=next.start-.42&&now<next.start;
           const boundary=enter?clip.start:leave?next.start:null;
           if(boundary!==null){const p=cl((now-(boundary-.42))/.42),q=p*p*(3-2*p),direction=enter?mode:nextMode,offset=(enter?1-q:-q)*(['right','up'].includes(direction)?-1:1);if(['up','down'].includes(direction))y+=offset*HR;else x+=offset*WR;z=enter?3:2;}
-          let zoom=1.04+Math.min(.04,Math.max(0,now-clip.start)*.008);const cameraMode=isCamera?mode:nextMode.startsWith('camera-')?nextMode:null,boundaryCamera=isCamera?clip.start:next?.start;if(cameraMode&&Number.isFinite(boundaryCamera)&&Math.abs(now-boundaryCamera)<.42){const t=cl((now-(boundaryCamera-.42))/.84),q=t*t*(3-2*t),amount=.05*(1-Math.abs(2*q-1));zoom=Math.max(zoom,1.14);if(cameraMode==='camera-left'||cameraMode==='camera-diagonal')x-=WR*amount;if(cameraMode==='camera-right')x+=WR*amount;if(cameraMode==='camera-up'||cameraMode==='camera-diagonal')y-=HR*amount;if(cameraMode==='camera-down')y+=HR*amount;}x-=WR*(zoom-1)/2;y-=HR*(zoom-1)/2;scale*=zoom;
+          if(chainEnd>chainStart){let px=0,py=0,minX=0,maxX=0,minY=0,maxY=0,currentX=0,currentY=0;for(let i=chainStart+1;i<=chainEnd;i++){const link=links[i],dx=link.vector[0]*.85,dy=link.vector[1]*.85,p=cl((now-(link.time-.5))/.5),q=p*p*(3-2*p);currentX+=dx*q;currentY+=dy*q;px+=dx;py+=dy;minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);}const zoom=1+Math.max(maxX-minX,maxY-minY)+.08;x-=WR*((zoom-1-(maxX-minX))/2-minX+currentX);y-=HR*((zoom-1-(maxY-minY))/2-minY+currentY);scale*=zoom;}else{const zoom=1.04+Math.min(.04,Math.max(0,now-clip.start)*.008);x-=WR*(zoom-1)/2;y-=HR*(zoom-1)/2;scale*=zoom;}
         }else if(['visual','subtitle','accent'].includes(clip.kind)&&!clip.manuallyTimed){const age=Math.max(0,now-clip.start),p=cl(age/.35),q=1-(1-p)**3,direction=(Number(clip.sourceSceneIndex)||0)%4,amount=(1-q)*12;if(direction===0)x+=amount;else if(direction===1)x-=amount;else if(direction===2)y+=amount;else y-=amount;if(clip.kind==='visual')y+=Math.sin(age*.65)*HR*.002;it.host.style.opacity=String(q);}
+        if(activeCamera&&clip.kind!=='background'&&clip.sourceSceneIndex!=null){const p=cl((now-(activeCamera.time-.5))/.5),q=p*p*(3-2*p),v=activeCamera.vector;let amount=0;if(clip.sourceSceneIndex===activeCamera.previous.sourceSceneIndex&&clip.end>=activeCamera.time-.08)amount=-q;else if(clip.sourceSceneIndex===activeCamera.next.sourceSceneIndex&&clip.start<=activeCamera.time+.08)amount=1-q;x+=v[0]*WR*amount;y+=v[1]*HR*amount;}
         place(it,x,y,scale,z);
         it.host.style.visibility='visible';it.editHidden=false;
       }
