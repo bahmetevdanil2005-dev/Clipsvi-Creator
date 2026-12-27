@@ -278,6 +278,18 @@ function makeFormattedSub(words,format,starts,duration,theme,preset){
     });
   };return it;
 }
+// Движение слов вычисляется по времени, одинаково для просмотра и экспорта.
+function makeMotionWords(words,style,starts,duration,theme){
+  const palette=theme?.palettes?.subtitles||{},family=String(theme?.font||'Montserrat').replace(/["\\]/g,''),color=palette.text||'#080808',accent=palette.accent||theme?.accent||'#438cff';
+  const node=document.createElement('div');node.className='motion-words';const row=document.createElement('div');row.className='motion-words-row';node.append(row);
+  const spans=words.map(word=>{const span=document.createElement('span');span.textContent=subtitleDisplay(word).toLocaleUpperCase('ru-RU');row.append(span);return span;});
+  const dot=document.createElement('i');dot.className='motion-word-dot';node.append(dot);
+  const measure=document.createElement('canvas').getContext('2d');measure.font=`900 52px '${family}',sans-serif`;const total=words.reduce((n,w)=>n+measure.measureText(subtitleDisplay(w).toLocaleUpperCase('ru-RU')).width,0)+Math.max(0,words.length-1)*12;const size=Math.min(52,52*390/Math.max(1,total));
+  const css=`.motion-words{position:relative;width:400px;min-height:110px;display:flex;align-items:center;justify-content:center;overflow:visible;font:900 ${size}px/1.2 '${family}',sans-serif;color:${color}}.motion-words-row{display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}.motion-words-row span{display:inline-block;white-space:nowrap}.motion-word-dot{position:absolute;top:3px;left:0;width:10px;height:10px;border-radius:50%;background:${accent};visibility:hidden}`;
+  const it=makeItem(css,node);it.local=true;it.paint=lt=>{let current=0;for(let i=0;i<starts.length;i++)if(lt>=starts[i])current=i;spans.forEach((span,i)=>{const a=starts[i]||0,next=starts[i+1]??duration,enter=cl((lt-a)/.25),exit=cl((lt-next)/.28),e=1-(1-enter)**3;let x=0,y=0,opacity=e;if(style==='line-left'||style==='line-right'){opacity=1-exit;x=(style==='line-left'?-1:1)*exit*70;}else if(style==='rise'){y=(1-e)*24;}else if(style==='scale'){span.style.transform=`scale(${.75+.25*e})`;}span.style.opacity=String(opacity);if(style!=='scale')span.style.transform=`translate(${x}px,${y}px)`;});
+    const bouncing=style==='dot-bounce'||style==='dot-wave'||style==='dot-arc';dot.style.visibility=bouncing?'visible':'hidden';if(bouncing&&spans.length){const i=Math.min(current,spans.length-1),from=spans[i],to=spans[Math.min(i+1,spans.length-1)],a=starts[i]||0,b=starts[i+1]??duration,p=cl((lt-a)/Math.max(.001,b-a)),cx=from.offsetLeft+from.offsetWidth/2,tx=to.offsetLeft+to.offsetWidth/2;let x=cx,y=0;if(style==='dot-bounce'){y=-Math.sin(Math.PI*p)*18;}else{x=cx+(tx-cx)*p;y=-Math.sin(Math.PI*p)*(style==='dot-wave'?34:18);if(style==='dot-wave')y+=Math.sin(p*Math.PI*2)*8;}dot.style.transform=`translate(${x-5}px,${y}px)`;}
+  };return it;
+}
 function makeInfo(tpl,A,plan,theme){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
@@ -556,7 +568,7 @@ function drive(it,lt,playing){
           const backgrounds=project.trackClips.filter(c=>c.kind==='background'&&!c.hidden).slice().sort((a,b)=>a.start-b.start);
           let backgroundIndex=backgrounds.findIndex(c=>now>=c.start&&now<c.end);if(backgroundIndex<0)backgroundIndex=Math.max(0,Number(clip.sourceSceneIndex)||0);
           clip._textFormat=backgroundIndex%8;
-          const groupSize=clip._textFormat===0?1:clip._textFormat===2?2:4;groups=[];
+          const groupSize=clip.motionStyle&&clip.motionStyle!=='normal'?4:clip._textFormat===0?1:clip._textFormat===2?2:4;groups=[];
           for(let i=0;i<units.length;i+=groupSize)groups.push(units.slice(i,i+groupSize).flat());
           if(!groups.length)continue;
           const progress=Math.max(0,Math.min(.999999,(now-clip.start)/Math.max(.001,clip.end-clip.start)));
@@ -569,7 +581,7 @@ function drive(it,lt,playing){
           let item;
           if(clip.kind==='background'){const bg=makeBg(Number(clip.backgroundIndex)||0,WR,HR,Q,A,project.videoTheme);item=makeItem(bg.css+'\n.background-stage{border-radius:0!important;box-shadow:none!important;border:0!important}',bg.node);item.bg=bg;}
           else if(clip.kind==='subtitle'){
-            if(!clip._textFormat)item=makeSub(groups[chunk],{preset:Number(clip.preset)||order[(project.trackClips.indexOf(clip)+chunk)%order.length],accent:0},A,new Set(),project.videoTheme);
+            if(clip.motionStyle&&clip.motionStyle!=='normal'){const length=Math.max(.001,clip.end-clip.start),offset=groups.slice(0,chunk).reduce((sum,g)=>sum+g.length,0),all=groups.flat(),timing=clip.wordTiming,valid=timing?.starts?.length===all.length;const starts=groups[chunk].map((_,i)=>valid?Math.max(0,(timing.starts[offset+i]||0)*length-chunkStart):i*length/Math.max(1,all.length));item=makeMotionWords(groups[chunk],clip.motionStyle,starts,Math.max(.001,length-chunkStart),project.videoTheme);}else if(!clip._textFormat)item=makeSub(groups[chunk],{preset:Number(clip.preset)||order[(project.trackClips.indexOf(clip)+chunk)%order.length],accent:0},A,new Set(),project.videoTheme);
             else{const offset=groups.slice(0,chunk).reduce((sum,g)=>sum+g.length,0),length=Math.max(.001,clip.end-clip.start),timing=clip.wordTiming,all=groups.flat().map(word=>strip(word).toLocaleUpperCase('ru-RU').replace(/[^\p{L}\p{N}]/gu,'')),valid=timing?.starts?.length===all.length&&all.every((w,i)=>w===timing.tokens?.[i]);const starts=groups[chunk].map((_,i)=>valid?Math.max(0,(timing.starts[offset+i]||0)*length-chunkStart):i*length/Math.max(1,all.length));item=makeFormattedSub(groups[chunk],clip._textFormat,starts,Math.max(.001,length-chunkStart),project.videoTheme,Number(clip.preset)||order[(project.trackClips.indexOf(clip)+chunk)%order.length]);}
           }
           else if(clip.kind==='accent'){const words=String(clip.text||'').trim().split(/\s+/).filter(Boolean);item=makeSub(words,{preset:1,accent:Number(clip.accentStyle)||1},A,new Set(words.map(w=>strip(w).toLowerCase())),project.videoTheme);}
