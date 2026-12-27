@@ -2433,7 +2433,7 @@
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=more-transitions-1" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=palette-reset-1" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
@@ -2624,6 +2624,21 @@
     // Reset Palette
     elBtnResetPalette.addEventListener('click', () => {
       state.extractedColors = ['#3b82f6', '#2563eb', '#0ea5e9', '#6366f1', '#14b8a6'];
+      state.uploadedImageUrl = null;
+      try {
+        let settings;
+        try { settings = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch { settings = {}; }
+        if (!settings || typeof settings !== 'object' || Array.isArray(settings)) settings = {};
+        delete settings.palettes;
+        delete settings.accent;
+        delete settings.secondary;
+        delete settings.highlight;
+        localStorage.setItem('clipsvi-theme-settings-v1', JSON.stringify(settings));
+      } catch (error) {
+        console.warn('Не удалось сбросить цвета видео', error);
+        showToast(state.lang === 'ru' ? 'Не удалось сбросить цвета видео' : 'Could not reset video colors');
+        return;
+      }
       elUploadThumb.innerHTML = `<i data-lucide="image-plus"></i>`;
       lucide.createIcons({ root: elUploadThumb });
       elPaletteInput.value = '';
