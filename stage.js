@@ -422,12 +422,12 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 // Движение готовых элементов зависит только от времени клипа и номера сцены.
 function sceneDirection(time,clip,width,height,cameraEntry,cameraActive){
   const index=Math.max(0,Number(clip.sourceSceneIndex)||0),length=Math.max(.1,clip.end-clip.start),age=Math.max(0,time-clip.start+(cameraEntry?.5:0));
-  const intro=Math.min(.55,length*.3),p=cl(age/Math.max(.001,intro)),ease=1-(1-p)**3;
-  const out=cameraActive||clip.kind==='subtitle'||clip.kind==='accent'?1:cl((clip.end-time)/Math.min(.3,length*.2));
-  const directions=[[0,1],[1,0],[0,-1],[-1,0]],v=directions[index%4],distance=clip.kind==='subtitle'||clip.kind==='accent'?.018:.07;
-  const float=clip.kind==='visual'?Math.sin(age*1.25+index*.8)*.004*height*ease:0;
-  const scale=clip.kind==='visual'||clip.kind==='logo'?.94+.06*ease:1;
-  return {x:v[0]*width*distance*(1-ease),y:v[1]*height*distance*(1-ease)+float,scale,opacity:ease*out};
+  const visual=clip.kind==='visual'||clip.kind==='logo',intro=Math.min(visual?.72:.4,length*.35),p=cl(age/Math.max(.001,intro)),ease=1-(1-p)**3;
+  const out=cameraActive||!visual?1:cl((clip.end-time)/Math.min(.32,length*.22)),exit=out*out*(3-2*out);
+  const directions=[[0,1],[1,.25],[0,-1],[-1,.25]],v=directions[index%4],distance=visual?.16:.022;
+  const drift=visual?Math.sin(age*1.1+index*.8)*.005*height*ease:0;
+  const zoom=visual?(.82+.18*ease)*(.97+.03*exit):1;
+  return {x:v[0]*width*distance*(1-ease),y:v[1]*height*distance*(1-ease)+drift,scale:zoom,opacity:ease*exit,blur:visual?4*(1-ease):0};
 }
 
 // ---------- сцена ----------
@@ -616,7 +616,7 @@ function drive(it,lt,playing){
           if(clip.kind==='background')place(it,0,0,1,2);
           else if(clip.kind==='subtitle'||clip.kind==='accent'){const z={x:WR*.04,y:HR*.57,w:WR*.92,h:HR*.27};fitIn(it,z,1.65);}
           else if(clip.kind==='logo'){const peers=project.trackClips.filter(other=>other.kind==='logo'&&!other.hidden&&now>=other.start&&now<other.end),index=peers.indexOf(clip),count=peers.length,region=shared?{x:WR*.04,y:HR*.025,w:WR*.92,h:HR*.17}:{x:WR*.04,y:HR*.08,w:WR*.92,h:HR*.42};fitIn(it,{x:region.x+region.w*index/count,y:region.y,w:region.w/count,h:region.h},1.2);}
-          else {if(clip.visualType==='infographic')fitInfoText(it);fitIn(it,shared?{x:WR*.05,y:HR*.24,w:WR*.9,h:HR*.29}:{x:WR*.05,y:HR*.08,w:WR*.9,h:HR*.45},1.2);}
+          else {if(clip.visualType==='infographic')fitInfoText(it);let zone=shared?{x:WR*.05,y:HR*.23,w:WR*.9,h:HR*.30}:{x:WR*.05,y:HR*.08,w:WR*.9,h:HR*.44};if(!shared&&clip.visualType==='icon'&&clip.sourceSceneIndex!=null){const right=Number(clip.sourceSceneIndex)%2===1;zone={x:WR*(right?.30:.06),y:HR*.09,w:WR*.64,h:HR*.42};}fitIn(it,zone,1.35);}
           it.placed=true;if(it.acc?.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true;}
         }
         it.baseBox??={...it.box};const edit=clip.edits||{},base=it.baseBox;
@@ -632,7 +632,7 @@ function drive(it,lt,playing){
           const boundary=enter?clip.start:leave?next.start:null;
           if(boundary!==null){const p=cl((now-(boundary-.42))/.42),q=p*p*(3-2*p),direction=enter?mode:nextMode,offset=(enter?1-q:-q)*.055, vectors={left:[1,0],right:[-1,0],up:[0,-1],down:[0,1],'diagonal-up':[1,1],'diagonal-down':[1,-1]},vector=vectors[direction]||[0,0];x+=offset*WR*vector[0];y+=offset*HR*vector[1];if(enter&&(direction==='zoom-in'||direction==='zoom-out')){const factor=1+(direction==='zoom-in'?.12:-.06)*(1-q);x-=WR*(factor-1)/2;y-=HR*(factor-1)/2;scale*=factor;}z=enter?3:2;it.host.style.opacity=String(enter?q:1);}else it.host.style.opacity='1';
           if(chainEnd>chainStart){let px=0,py=0,minX=0,maxX=0,minY=0,maxY=0,currentX=0,currentY=0;for(let i=chainStart+1;i<=chainEnd;i++){const link=links[i],dx=link.vector[0]*.85,dy=link.vector[1]*.85,p=cl((now-(link.time-.5))/.5),q=p*p*(3-2*p);currentX+=dx*q;currentY+=dy*q;px+=dx;py+=dy;minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);}const zoom=1+Math.max(maxX-minX,maxY-minY)+.08;x-=WR*((zoom-1-(maxX-minX))/2-minX+currentX);y-=HR*((zoom-1-(maxY-minY))/2-minY+currentY);scale*=zoom;}else{const zoom=1.24;x-=WR*(zoom-1)/2;y-=HR*(zoom-1)/2;scale*=zoom;}
-        }else if(['visual','logo','subtitle','accent'].includes(clip.kind)&&!clip.manuallyTimed&&clip.sourceSceneIndex!=null){const cameraEntry=links.find(link=>link&&clip.sourceSceneIndex===link.next.sourceSceneIndex&&Math.abs(clip.start-link.time)<.08),motion=sceneDirection(now,clip,WR,HR,cameraEntry,activeCamera);x+=motion.x;y+=motion.y;const w=(it.node.offsetWidth||0)*scale,h=(it.node.offsetHeight||0)*scale;x+=w*(1-motion.scale)/2;y+=h*(1-motion.scale)/2;scale*=motion.scale;it.host.style.opacity=String(motion.opacity);}
+        }else if(['visual','logo','subtitle','accent'].includes(clip.kind)&&!clip.manuallyTimed&&clip.sourceSceneIndex!=null){const cameraEntry=links.find(link=>link&&clip.sourceSceneIndex===link.next.sourceSceneIndex&&Math.abs(clip.start-link.time)<.08),motion=sceneDirection(now,clip,WR,HR,cameraEntry,activeCamera);x+=motion.x;y+=motion.y;const w=(it.node.offsetWidth||0)*scale,h=(it.node.offsetHeight||0)*scale;x+=w*(1-motion.scale)/2;y+=h*(1-motion.scale)/2;scale*=motion.scale;it.host.style.opacity=String(motion.opacity);it.host.style.filter=motion.blur>.05?'blur('+motion.blur+'px)':'';}
         if(activeCamera&&clip.kind!=='background'&&clip.sourceSceneIndex!=null){const p=cl((now-(activeCamera.time-.5))/.5),q=p*p*(3-2*p),v=activeCamera.vector;let amount=0;if(clip.sourceSceneIndex===activeCamera.previous.sourceSceneIndex&&clip.end>=activeCamera.time-.08)amount=-q;else if(clip.sourceSceneIndex===activeCamera.next.sourceSceneIndex&&clip.start<=activeCamera.time+.08)amount=1-q;x+=v[0]*WR*amount;y+=v[1]*HR*amount;}
         place(it,x,y,scale,z);
         it.host.style.visibility='visible';it.editHidden=false;
