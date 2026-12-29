@@ -15,7 +15,6 @@
 
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>window.lucide = window.lucide || {createIcons(){}};</script>
 
   <style>
     .library-workspace{display:flex;flex:0 0 auto;flex-direction:column;gap:18px;min-height:0}.library-frame{display:block;flex:0 0 auto;width:100%;height:600px;min-height:0;border:0;background:transparent;overflow:hidden}
@@ -24,10 +23,10 @@
        ===================================================================== */
     :root {
       /* Unified Extra-Rounded Radius System */
-      --radius-xl: 18px;
-      --radius-lg: 18px;
-      --radius-md: 18px;
-      --radius-sm: 18px;
+      --radius-xl: 36px;
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
       --radius-full: 9999px;
 
       /* Motion */
@@ -1963,7 +1962,7 @@
         <div class="sidebar-footer">
           <div class="stage-pill">
             <span class="stage-pill-dot"></span>
-            <span data-i18n="stage_badge">v0.0.3</span>
+            <span data-i18n="stage_badge">Этап 1 · UI-система</span>
           </div>
         </div>
       </aside>
@@ -1980,7 +1979,21 @@
 
   <!-- ACCOUNT POPOVER -->
   <div id="accountPopover" class="account-popover" role="dialog" aria-label="Профиль">
-    <div class="account-card-head"><div class="account-info"><strong data-i18n="account_name">Аккаунт</strong><span data-i18n="account_plan">В разработке</span></div></div>
+    <div class="account-card-head">
+      <div class="avatar-circle">KF</div>
+      <div class="account-info">
+        <strong data-i18n="account_name">Алексей Громов</strong>
+        <span data-i18n="account_plan">Pro Studio · Активна</span>
+      </div>
+    </div>
+    <button class="btn btn-secondary" style="width:100%; height:38px;" data-toast-key="toast_account">
+      <i data-lucide="user-circle"></i>
+      <span data-i18n="btn_account_info">Информация об аккаунте</span>
+    </button>
+    <button class="btn btn-secondary" style="width:100%; height:38px; color:#ef4444;" data-toast-key="toast_logout">
+      <i data-lucide="log-out"></i>
+      <span data-i18n="btn_logout">Выйти</span>
+    </button>
   </div>
 
   <!-- OVERLAY BACKDROP -->
@@ -2150,9 +2163,9 @@
     const I18N = {
       ru: {
         nav_group: 'Студия',
-        stage_badge: 'v0.0.3',
-        account_name: 'Аккаунт',
-        account_plan: 'В разработке',
+        stage_badge: 'Этап 1 · UI-система',
+        account_name: 'Алексей Громов',
+        account_plan: 'Pro Studio · Активна',
         settings_title: 'Настройки',
         setting_theme: 'Тема оформления',
         theme_dark: 'Тёмная',
@@ -2173,11 +2186,11 @@
         toast_theme_light: 'Светлая тема включена',
         toast_palette_applied: 'Медиа-палитра обновлена',
         toast_palette_reset: 'Медиа-палитра сброшена к стандартной',
-        toast_account: 'В разработке',
-        toast_billing: 'В разработке',
-        toast_support: 'В разработке',
-        toast_privacy: 'В разработке',
-        toast_logout: 'В разработке',
+        toast_account: 'Открыт профиль: Алексей Громов (Pro Studio)',
+        toast_billing: 'Подписка Pro Studio активна',
+        toast_support: 'Служба поддержки доступна 24/7',
+        toast_privacy: 'Открыта политика конфиденциальности',
+        toast_logout: 'Вы вышли из аккаунта (демо)',
         sections: {
           projects: { nav: 'Мои проекты', title: 'Мои проекты', subtitle: 'Список всех созданных видео, нарезок и баннеров с быстрым управлением.' },
           'ai-video': { nav: 'Создать AI видео', title: 'Создать AI видео', subtitle: 'Студийный редактор сцены, таймлайн и генерация по текстовому промпту.' },
@@ -2190,9 +2203,9 @@
       },
       en: {
         nav_group: 'Studio',
-        stage_badge: 'v0.0.3',
-        account_name: 'Account',
-        account_plan: 'In development',
+        stage_badge: 'Stage 1 · UI System',
+        account_name: 'Alexey Gromov',
+        account_plan: 'Pro Studio · Active',
         settings_title: 'Settings',
         setting_theme: 'Theme',
         theme_dark: 'Dark',
@@ -2213,11 +2226,11 @@
         toast_theme_light: 'Light theme enabled',
         toast_palette_applied: 'Media palette updated',
         toast_palette_reset: 'Media palette reset to default',
-        toast_account: 'In development',
-        toast_billing: 'In development',
-        toast_support: 'In development',
-        toast_privacy: 'In development',
-        toast_logout: 'In development',
+        toast_account: 'Profile: Alexey Gromov (Pro Studio)',
+        toast_billing: 'Pro Studio subscription is active',
+        toast_support: 'Support is available 24/7',
+        toast_privacy: 'Opened privacy policy',
+        toast_logout: 'Signed out (demo)',
         sections: {
           projects: { nav: 'My Projects', title: 'My Projects', subtitle: 'All your created videos, clips, and banners with quick actions.' },
           'ai-video': { nav: 'Create AI Video', title: 'Create AI Video', subtitle: 'Scene editor, timeline tracks, and prompt-driven video generation.' },
@@ -2240,7 +2253,20 @@
       extractedColors: ['#3b82f6', '#2563eb', '#0ea5e9', '#6366f1', '#14b8a6'],
       uploadedImageUrl: null,
       // Unique section states
-      projects: [],
+      projects: [
+        { id: 1, title: 'Запуск нового продукта AI', type: 'AI Video', duration: '00:45', date: 'Сегодня, 14:20', status: 'Готов' },
+        { id: 2, title: 'Подкаст: Нарезка #12 (Shorts)', type: 'Нарезка', duration: '00:58', date: 'Вчера, 19:05', status: 'Готов' },
+        { id: 3, title: 'Рекламный баннер — Осень', type: 'Баннер', duration: '00:15', date: '18 дек', status: 'Черновик' }
+      ],
+      aiClips: [
+        { id: 'v1', track: 'video', label: 'Сцена 1 · Город на закате', width: '44%' },
+        { id: 'v2', track: 'video', label: 'Сцена 2 · Крупный план', width: '36%' }
+      ],
+      isRecording: false,
+      voices: [
+        { id: 1, name: 'Мой основной голос (RU)', duration: '01:12', quality: '99%' },
+        { id: 2, name: 'Диктор для Shorts', duration: '00:54', quality: '97%' }
+      ],
       libraryTab: 'all',
       radarSources: {
         tech: true,
@@ -2388,70 +2414,234 @@
       });
     }
 
-    let projectsLoaded = false, projectsLoading = false;
-    const projectStore = () => import('./src/js/project-store.js?v=projects-2');
-    const projectEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    async function refreshProjects() {
-      if (projectsLoading) return;
-      projectsLoading = true;
-      try { const store = await projectStore(); let projects = await store.listProjects(); const draft = await store.loadDraft(); if (draft && (draft.segments?.length || draft.prompt?.trim() || draft.mediaClips?.length) && !projects.some(p => p.id === draft.projectId)) { const id=draft.projectId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())), createdAt=draft.projectCreatedAt||Date.now(); const editableDraft={...draft,projectId:id,projectCreatedAt:createdAt}; await store.saveEditableProject({id,title:draft.title||draft.prompt?.trim().slice(0,80)||'Новый проект',createdAt,updatedAt:Date.now(),duration:draft.duration||draft.seconds,format:draft.format,editableDraft}); await store.saveDraft(editableDraft); projects=await store.listProjects(); } state.projects = projects.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)); projectsLoaded = true; }
-      catch (error) { console.error(error); projectsLoaded = true; showToast('Не удалось загрузить проекты.'); }
-      finally { projectsLoading = false; if (state.activeSection === 'projects') renderMainView(); }
-    }
-    window.addEventListener('message', event => { if (event.origin === location.origin && event.data?.type === 'clipsvi:projects-updated') projectsLoaded = false; });
-    window.addEventListener('clipsvi:news-to-video', event => {
-      const news=event.detail||{};
-      const prompt=['Создай видео по этой новости:',news.title,news.description,news.source?'Источник: '+news.source:'',news.url].filter(Boolean).join('\n\n');
-      try{sessionStorage.setItem('clipsvi.pending-news-prompt',prompt);}catch(error){showToast('Не удалось передать новость в редактор.');return;}
-      state.activeSection='ai-video';renderNavigation();renderMainView();
-    });
     function renderMainView() {
       const secMeta = SECTIONS.find(s => s.id === state.activeSection);
       const data = I18N[state.lang].sections[state.activeSection];
 
       if (state.activeSection === 'projects') {
-        if (!projectsLoaded) refreshProjects();
         elMainContent.innerHTML = `
-          <div class="view-enter" style="display:flex;flex-direction:column;gap:20px">
-            <div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div><button class="btn btn-primary" id="btnNewProject"><i data-lucide="plus"></i><span>Новый проект</span></button></div>
-            <div class="projects-list">${state.projects.length ? state.projects.map(p => {
-              const seconds = Math.max(0, Math.round(Number(p.duration)||0));
-              const duration = String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
-              const date = p.updatedAt || p.createdAt;
-              return `<article class="project-row"><div class="project-row-left"><div class="project-thumb"><i data-lucide="film"></i></div><div class="project-meta"><strong>${projectEscape(p.title || 'Новый проект')}</strong><span>AI Video · ${duration} · ${date ? projectEscape(new Date(date).toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US')) : ''} · ${p.video ? 'Собрано' : 'Черновик'}</span></div></div><div class="project-actions"><button class="icon-action" title="Открыть в редакторе" aria-label="Открыть в редакторе" data-proj-edit="${projectEscape(p.id)}"><i data-lucide="pencil"></i></button>${p.video ? `<button class="icon-action" title="Скачать видео" aria-label="Скачать видео" data-proj-dl="${projectEscape(p.id)}"><i data-lucide="download"></i></button>` : ''}<button class="icon-action is-danger" title="Удалить" aria-label="Удалить" data-proj-del="${projectEscape(p.id)}"><i data-lucide="trash-2"></i></button></div></article>`;
-            }).join('') : `<div class="placeholder-hero"><div class="placeholder-icon-box"><i data-lucide="folder-open"></i></div><h3>${projectsLoaded ? 'Пока нет проектов' : 'Загружаем проекты…'}</h3><p>Созданные видео и черновики появятся здесь.</p></div>`}</div>
-          </div>`;
-        lucide.createIcons({root:elMainContent});
-        document.getElementById('btnNewProject')?.addEventListener('click', async () => { try { const store=await projectStore(); await store.deleteDraft(); state.activeSection='ai-video'; renderNavigation(); renderMainView(); } catch(error) { showToast('Не удалось создать проект.'); } });
-        elMainContent.querySelectorAll('[data-proj-edit]').forEach(btn => btn.addEventListener('click', async () => {
-          const project=state.projects.find(p=>String(p.id)===btn.dataset.projEdit); if(!project?.editableDraft){showToast('Для этого видео нет сохранённого черновика.');return;}
-          try { const store=await projectStore(); await store.saveDraft({...project.editableDraft,projectId:project.id,projectCreatedAt:project.createdAt}); state.activeSection='ai-video';renderNavigation();renderMainView(); } catch(error) { showToast('Не удалось открыть проект.'); }
-        }));
-        elMainContent.querySelectorAll('[data-proj-dl]').forEach(btn => btn.addEventListener('click', () => { const project=state.projects.find(p=>String(p.id)===btn.dataset.projDl);if(!project?.video)return;const url=URL.createObjectURL(project.video),a=document.createElement('a');a.href=url;a.download=(project.title||'video').replace(/[\\/:*?"<>|]/g,'_')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000); }));
-        elMainContent.querySelectorAll('[data-proj-del]').forEach(btn => btn.addEventListener('click', async () => { const project=state.projects.find(p=>String(p.id)===btn.dataset.projDel);if(!project||!confirm('Удалить проект «'+(project.title||'Новый проект')+'»?'))return;try{const store=await projectStore(),draft=await store.loadDraft();await store.deleteProject(project.id);if(draft?.projectId===project.id)await store.deleteDraft();projectsLoaded=false;refreshProjects();}catch(error){showToast('Не удалось удалить проект.');} }));
+          <div class="view-enter" style="display:flex; flex-direction:column; gap:20px;">
+            <div class="view-header">
+              <div class="view-title-wrap">
+                <h1 class="view-title">${data.title}</h1>
+                <p class="view-subtitle">${data.subtitle}</p>
+              </div>
+              <button class="btn btn-primary" id="btnNewProject">
+                <i data-lucide="plus"></i>
+                <span>Новый проект</span>
+              </button>
+            </div>
+
+            <div class="projects-list">
+              ${state.projects.length ? state.projects.map(p => `
+                <article class="project-row">
+                  <div class="project-row-left">
+                    <div class="project-thumb"><i data-lucide="film"></i></div>
+                    <div class="project-meta">
+                      <strong>${p.title}</strong>
+                      <span>${p.type} · ${p.duration} · ${p.date} · ${p.status}</span>
+                    </div>
+                  </div>
+                  <div class="project-actions">
+                    <button class="icon-action" title="Редактировать" data-proj-edit="${p.id}"><i data-lucide="pencil"></i></button>
+                    <button class="icon-action" title="Скачать" data-proj-dl="${p.id}"><i data-lucide="download"></i></button>
+                    <button class="icon-action is-danger" title="Удалить" data-proj-del="${p.id}"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </article>
+              `).join('') : `
+                <div class="placeholder-hero">
+                  <div class="placeholder-icon-box"><i data-lucide="folder-open"></i></div>
+                  <h3>Список проектов пуст</h3>
+                  <p>Создайте новый AI-ролик, нарезку или баннер, чтобы он появился здесь.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+        lucide.createIcons({ root: elMainContent });
+        document.getElementById('btnNewProject')?.addEventListener('click', () => {
+          state.activeSection = 'ai-video';
+          renderNavigation();
+          renderMainView();
+        });
+        elMainContent.querySelectorAll('[data-proj-edit]').forEach(btn => {
+          btn.addEventListener('click', () => showToast('Открытие проекта в редакторе'));
+        });
+        elMainContent.querySelectorAll('[data-proj-dl]').forEach(btn => {
+          btn.addEventListener('click', () => showToast('Скачивание видео началось'));
+        });
+        elMainContent.querySelectorAll('[data-proj-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.projDel);
+            state.projects = state.projects.filter(p => p.id !== id);
+            renderMainView();
+            showToast('Проект удалён');
+          });
+        });
         return;
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=playback-smooth-1" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-22" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
-      if (['clips','voice','banner-ad'].includes(state.activeSection)) {
-        elMainContent.innerHTML = `<div class="view-enter"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1></div></div><div class="placeholder-hero"><div class="placeholder-icon-box"><i data-lucide="${secMeta.icon}"></i></div><h3>${state.lang === 'ru' ? 'В разработке' : 'In development'}</h3></div></div>`;
-        lucide.createIcons({root:elMainContent});
+      if (state.activeSection === 'clips') {
+        elMainContent.innerHTML = `
+          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
+            <div class="view-header">
+              <div class="view-title-wrap">
+                <h1 class="view-title">${data.title}</h1>
+                <p class="view-subtitle">${data.subtitle}</p>
+              </div>
+              <button class="btn btn-primary" id="btnNewClipJob"><i data-lucide="sparkles"></i><span>Запустить AI-анализ</span></button>
+            </div>
+
+            <div class="upload-dropzone" id="clipsDropzone">
+              <div class="placeholder-icon-box" style="width:48px;height:48px;"><i data-lucide="upload-cloud"></i></div>
+              <strong style="font-size:15px;">Закиньте длинное видео сюда</strong>
+              <span style="font-size:13px; color:var(--text-secondary);">MP4, MOV, MKV или ссылка YouTube · AI найдёт самые интересные моменты</span>
+            </div>
+
+            <div class="clips-controls-grid">
+              <button class="control-chip" data-toast-msg="Выбор рекламного баннера"><span>Баннеры</span><strong>Включены</strong></button>
+              <button class="control-chip" data-toast-msg="Анимация субтитров: Поп-ап"><span>Анимация</span><strong>Поп-ап</strong></button>
+              <button class="control-chip" data-toast-msg="Цвет и шрифт синхронизированы"><span>Шрифт / Цвет</span><strong>${state.videoFont}</strong></button>
+              <button class="control-chip" data-toast-msg="Озвучка субтитров активна"><span>Озвучка</span><strong>AI Голос</strong></button>
+            </div>
+
+            <div class="feature-grid">
+              <article class="feature-card is-media-scoped">
+                <div class="feature-card-top">
+                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
+                  <span class="status-badge">Интерес: 96%</span>
+                </div>
+                <h4>Клип #1 · Главный инсайт</h4>
+                <p>00:12:40 – 00:13:28 · Автосубтитры, баннер снизу, озвучка готова.</p>
+              </article>
+              <article class="feature-card is-media-scoped">
+                <div class="feature-card-top">
+                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
+                  <span class="status-badge">Интерес: 91%</span>
+                </div>
+                <h4>Клип #2 · Спорный момент</h4>
+                <p>00:24:15 – 00:25:01 · Динамичные титры и кадрирование 9:16.</p>
+              </article>
+              <article class="feature-card is-media-scoped">
+                <div class="feature-card-top">
+                  <div class="feature-card-icon"><i data-lucide="flame"></i></div>
+                  <span class="status-badge">Интерес: 88%</span>
+                </div>
+                <h4>Клип #3 · Совет финала</h4>
+                <p>00:41:02 – 00:41:50 · Готов к скачиванию и публикации.</p>
+              </article>
+            </div>
+          </div>
+        `;
+        lucide.createIcons({ root: elMainContent });
+        document.getElementById('clipsDropzone')?.addEventListener('click', () => showToast('Выберите длинное видео для анализа'));
+        document.getElementById('btnNewClipJob')?.addEventListener('click', () => showToast('AI анализирует видео и подбирает нарезки...'));
+        elMainContent.querySelectorAll('[data-toast-msg]').forEach(b => b.addEventListener('click', () => showToast(b.dataset.toastMsg)));
+        return;
+      }
+
+      if (state.activeSection === 'voice') {
+        elMainContent.innerHTML = `
+          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
+            <div class="view-header">
+              <div class="view-title-wrap">
+                <h1 class="view-title">${data.title}</h1>
+                <p class="view-subtitle">${data.subtitle}</p>
+              </div>
+            </div>
+
+            <div class="voice-recorder-card">
+              <div class="waveform-bars ${state.isRecording ? 'is-recording' : ''}">
+                ${Array.from({ length: 18 }).map(() => `<span class="wave-bar"></span>`).join('')}
+              </div>
+              <h3 style="font-size:17px;">${state.isRecording ? 'Идёт запись образца голоса...' : 'Разрешите доступ к микрофону для клонирования'}</h3>
+              <p style="font-size:13px; color:var(--text-secondary); max-width:460px;">Прочитайте любой текст 30–60 секунд. ИИ идеально скопирует ваш тембр и интонации.</p>
+              <button class="btn btn-primary" id="btnToggleRecord">
+                <i data-lucide="${state.isRecording ? 'square' : 'mic'}"></i>
+                <span>${state.isRecording ? 'Остановить запись' : 'Разрешить и начать запись'}</span>
+              </button>
+            </div>
+
+            <div class="projects-list">
+              ${state.voices.map(v => `
+                <article class="project-row">
+                  <div class="project-row-left">
+                    <div class="project-thumb" style="width:44px;"><i data-lucide="audio-waveform"></i></div>
+                    <div class="project-meta">
+                      <strong>${v.name}</strong>
+                      <span>Длина: ${v.duration} · Точность клона: ${v.quality}</span>
+                    </div>
+                  </div>
+                  <div class="project-actions">
+                    <button class="icon-action" title="Прослушать" data-voice-play="${v.id}"><i data-lucide="play"></i></button>
+                    <button class="icon-action" title="Использовать в видео" data-voice-use="${v.id}"><i data-lucide="check"></i></button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        lucide.createIcons({ root: elMainContent });
+        document.getElementById('btnToggleRecord')?.addEventListener('click', () => {
+          state.isRecording = !state.isRecording;
+          renderMainView();
+          showToast(state.isRecording ? 'Микрофон активен, запись идёт' : 'Образец сохранён для обучения ИИ');
+        });
+        elMainContent.querySelectorAll('[data-voice-play]').forEach(b => b.addEventListener('click', () => showToast('Воспроизведение образца голоса')));
+        elMainContent.querySelectorAll('[data-voice-use]').forEach(b => b.addEventListener('click', () => showToast('Голос выбран для озвучки')));
+        return;
+      }
+
+      if (state.activeSection === 'banner-ad') {
+        elMainContent.innerHTML = `
+          <div class="view-enter" style="display:flex; flex-direction:column; gap:18px;">
+            <div class="view-header">
+              <div class="view-title-wrap">
+                <h1 class="view-title">${data.title}</h1>
+                <p class="view-subtitle">${data.subtitle}</p>
+              </div>
+              <button class="btn btn-primary" id="btnAttachBanner">
+                <i data-lucide="plus-circle"></i>
+                <span>Добавить в нарезки и видео</span>
+              </button>
+            </div>
+
+            <div class="banner-studio-grid">
+              <div class="banner-preview-frame">
+                <span class="media-badge">Предпросмотр баннера · ${state.mediaAccent.toUpperCase()}</span>
+                <div style="font-family:var(--video-font); font-size:20px; color:var(--text-primary);">Ваш продукт здесь</div>
+                <p style="font-size:13px; color:var(--text-secondary);">Готов к встраиванию в любой ролик, нарезку или AI-сцену</p>
+              </div>
+              <div class="feature-card" style="justify-content:center; gap:12px;">
+                <h4>Загрузка или создание</h4>
+                <p>Загрузите готовый баннер (PNG, MP4, GIF) или соберите новый под свой бренд.</p>
+                <button class="btn btn-secondary" id="btnUploadBanner"><i data-lucide="upload"></i><span>Загрузить файл баннера</span></button>
+                <button class="btn btn-secondary" id="btnGenBanner"><i data-lucide="wand-2"></i><span>Сгенерировать с AI</span></button>
+              </div>
+            </div>
+          </div>
+        `;
+        lucide.createIcons({ root: elMainContent });
+        document.getElementById('btnAttachBanner')?.addEventListener('click', () => showToast('Баннер сохранён и доступен во всех редакторах'));
+        document.getElementById('btnUploadBanner')?.addEventListener('click', () => showToast('Выберите файл баннера для загрузки'));
+        document.getElementById('btnGenBanner')?.addEventListener('click', () => showToast('Генерация рекламного баннера запущена'));
         return;
       }
 
       if (state.activeSection === 'library') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./library.html?v=scene-direction-2" title="Библиотека Clipsvi" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><div class="view-header"><div class="view-title-wrap"><h1 class="view-title">${data.title}</h1><p class="view-subtitle">${data.subtitle}</p></div></div><iframe class="library-frame" src="./library.html?v=theme-20261219" title="Библиотека Clipsvi" scrolling="no"></iframe></div>`;
         return;
       }
 
       if (state.activeSection === 'radar') {
         elMainContent.innerHTML = '<div class="view-enter" id="radarMount"></div>';
         const mount = document.getElementById('radarMount');
-        import('./src/js/views/news.js?v=fresh-feed-1').then(({render}) => { if (mount.isConnected) mount.appendChild(render()); });
+        import('./src/js/views/news.js').then(({render}) => { if (mount.isConnected) mount.appendChild(render()); });
         return;
       }
 
@@ -2624,21 +2814,6 @@
     // Reset Palette
     elBtnResetPalette.addEventListener('click', () => {
       state.extractedColors = ['#3b82f6', '#2563eb', '#0ea5e9', '#6366f1', '#14b8a6'];
-      state.uploadedImageUrl = null;
-      try {
-        let settings;
-        try { settings = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch { settings = {}; }
-        if (!settings || typeof settings !== 'object' || Array.isArray(settings)) settings = {};
-        delete settings.palettes;
-        delete settings.accent;
-        delete settings.secondary;
-        delete settings.highlight;
-        localStorage.setItem('clipsvi-theme-settings-v1', JSON.stringify(settings));
-      } catch (error) {
-        console.warn('Не удалось сбросить цвета видео', error);
-        showToast(state.lang === 'ru' ? 'Не удалось сбросить цвета видео' : 'Could not reset video colors');
-        return;
-      }
       elUploadThumb.innerHTML = `<i data-lucide="image-plus"></i>`;
       lucide.createIcons({ root: elUploadThumb });
       elPaletteInput.value = '';
