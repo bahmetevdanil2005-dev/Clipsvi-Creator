@@ -2414,6 +2414,13 @@
       });
     }
 
+    window.addEventListener('clipsvi:news-to-video', event => {
+      const news=event.detail||{};
+      const prompt=['Создай видео по этой новости:',news.title,news.description,news.source?'Источник: '+news.source:'',news.url].filter(Boolean).join('\n\n');
+      try{sessionStorage.setItem('clipsvi.pending-news-prompt',prompt);}catch(error){showToast('Не удалось передать новость в редактор.');return;}
+      state.activeSection='ai-video';renderNavigation();renderMainView();
+    });
+
     function renderMainView() {
       const secMeta = SECTIONS.find(s => s.id === state.activeSection);
       const data = I18N[state.lang].sections[state.activeSection];
@@ -2482,7 +2489,7 @@
       }
 
       if (state.activeSection === 'ai-video') {
-        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=editor-22" title="Создание AI-видео" scrolling="no"></iframe></div>`;
+        elMainContent.innerHTML = `<div class="view-enter library-workspace"><iframe class="library-frame" src="./create.html?v=news-to-video-v002-1" title="Создание AI-видео" scrolling="no"></iframe></div>`;
         return;
       }
 
