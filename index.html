@@ -2451,7 +2451,7 @@
       if (state.activeSection === 'radar') {
         elMainContent.innerHTML = '<div class="view-enter" id="radarMount"></div>';
         const mount = document.getElementById('radarMount');
-        import('./src/js/views/news.js').then(({render}) => { if (mount.isConnected) mount.appendChild(render()); });
+        import('./src/js/views/news.js?v=fresh-feed-1').then(({render}) => { if (mount.isConnected) mount.appendChild(render()); });
         return;
       }
 
