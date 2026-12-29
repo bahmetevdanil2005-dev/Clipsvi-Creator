@@ -3,7 +3,7 @@ import { selectAutoInfographic } from '../auto-infographic.js?v=concise-2';
 import '../components/motion-backgrounds.js';
 import { createSubtitleLibrary } from '../components/subtitles.js';
 import { saveDraft, loadDraft, saveProject, listProjects, saveEditableProject } from '../project-store.js?v=projects-2';
-import {makeClipId,scenesToClips,splitSubtitleClip,updateClipTiming,snapClipBounds,timelineTimeFromClientX,applyNarrationTimings} from '../timeline-model.js?v=director-1';
+import {makeClipId,scenesToClips,splitSubtitleClip,updateClipTiming,snapClipBounds,timelineTimeFromClientX,applyNarrationTimings} from '../timeline-model.js?v=timing-fix-1';
 import { ensureFonts, themeFontNames, accentStyle } from '../fonts.js';
 import { conceptsOf, rankUi, rankInfographic, rankIcons, extractSlots, applySlotValues, fillSlotsLocal, slotLimit, ensureAccentMark } from '../visual-match.js';
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";

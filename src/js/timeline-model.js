@@ -8,27 +8,15 @@ export function splitSubtitleClip(clip){
  if(!parts.length)return [clip];const weight=part=>Math.max(1,part.text.replace(/\s/g,'').length+2*part.text.split(/\s+/).length),total=parts.reduce((sum,p)=>sum+weight(p),0),length=clip.end-clip.start,r0=clip.sourceRelativeStart??0,r1=clip.sourceRelativeEnd??1;let current=0;
  return parts.map((part,index)=>{const a=current/total;current+=weight(part);const b=current/total;return {...clip,id:index?makeClipId():clip.id,kind:part.kind,text:part.text,start:clip.start+length*a,end:clip.start+length*b,sourceRelativeStart:r0+(r1-r0)*a,sourceRelativeEnd:r0+(r1-r0)*b,edits:{...(clip.edits||{})},...(part.kind==='accent'?{accentStyle:Number(clip.accentStyle||clip.accent)||((index%11)+1)}:{})};});
 }
-// Choose a staging pattern from the actual scene content; never invent facts.
-export function directScene(scene,index,count){
- const text=String(scene.subtitleText||scene.text||'').replace(/[\[\]]/g,''),list=(text.includes(':')?text.split(':').slice(1).join(':'):'').split(',').map(x=>x.trim()).filter(Boolean);
- if(index===0)return 'run';
- if(index===count-1)return 'cta';
- if(scene.logoSrc&&scene.logoName)return 'reveal';
- if(/кнопк|клик|нажм|включ|подключ/i.test(text))return 'button';
- if(list.length>1)return 'cards';
- if(scene.visualType&&scene.visualType!=='logo')return 'object';
- return 'words';
-}
 export function scenesToClips(scenes,duration){
  const count=scenes.length;if(!count)return [];
  const result=[];
  scenes.forEach((s,i)=>{
   const start=Math.max(0,Number(s.subtitle?.sceneStart??duration*i/count)),end=Math.min(duration,Number(s.subtitle?.sceneEnd??duration*(i+1)/count));
   if(!(end>start))return;
-  const direction=directScene(s,i,count);
-  const add=(kind,data)=>result.push({id:makeClipId(),kind,start,end,sourceSceneIndex:i,direction,edits:{...(s.visualEdits?.[kind]||{})},...data});
-  if(!s.visualEdits?.background?.hidden)add('background',{backgroundIndex:Number.isFinite(Number(s.bg))?Number(s.bg):14,...(i&&Number(s.bg)!==Number(scenes[i-1].bg)?{transition:['left','up','zoom-in','down'][((i-1)%4)]}:{})});
-  if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,direction,...(direction==='run'?{motionStyle:'line-left'}:{}),sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.subtitleText??s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
+  const add=(kind,data)=>result.push({id:makeClipId(),kind,start,end,sourceSceneIndex:i,edits:{...(s.visualEdits?.[kind]||{})},...data});
+  if(!s.visualEdits?.background?.hidden)add('background',{backgroundIndex:Number.isFinite(Number(s.bg))?Number(s.bg):14});
+  if(s.text&&!s.visualEdits?.subtitle?.hidden){const source={id:makeClipId(),kind:'subtitle',start,end,sourceSceneIndex:i,sourceRelativeStart:0,sourceRelativeEnd:1,edits:{...(s.visualEdits?.subtitle||{})},text:s.subtitleText??s.text,preset:s.subtitleOverride||null,accent:s.subtitle?.accent||null};result.push(...splitSubtitleClip(source));}
   if(s.visualType&&s.visualType!=='logo'&&!s.visualEdits?.visual?.hidden)add('visual',{visualType:s.visualType,name:s.libraryName||s.iconName||'',displayName:s.libraryDisplayName||s.iconName||s.libraryName||'',html:s.libraryHtml||null,iconSrc:s.iconSrc||null});
   if(s.logoSrc&&s.logoName&&!s.visualEdits?.logo?.hidden)add('logo',{name:s.logoName,src:s.logoSrc});
  });

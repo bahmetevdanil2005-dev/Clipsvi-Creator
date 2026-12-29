@@ -424,9 +424,9 @@ function sceneDirection(time,clip,width,height,cameraEntry,cameraActive){
   const index=Math.max(0,Number(clip.sourceSceneIndex)||0),length=Math.max(.1,clip.end-clip.start),age=Math.max(0,time-clip.start+(cameraEntry?.5:0));
   const visual=clip.kind==='visual'||clip.kind==='logo',intro=Math.min(visual?.72:.4,length*.35),p=cl(age/Math.max(.001,intro)),ease=1-(1-p)**3;
   const out=cameraActive||!visual?1:cl((clip.end-time)/Math.min(.32,length*.22)),exit=out*out*(3-2*out);
-  const directions=[[0,1],[1,.25],[0,-1],[-1,.25]],v=clip.direction==='reveal'?[0,1]:clip.direction==='button'?[0,-1]:clip.direction==='cards'?[index%2?1:-1,.25]:directions[index%4],distance=visual?(clip.direction==='reveal'?.20:clip.direction==='cards'?.18:.16):.022;
+  const directions=[[0,1],[1,.25],[0,-1],[-1,.25]],v=directions[index%4],distance=visual?.16:.022;
   const drift=visual?Math.sin(age*1.1+index*.8)*.005*height*ease:0;
-  const zoom=visual?((clip.direction==='reveal'?.68:.82)+(clip.direction==='reveal'?.32:.18)*ease)*(.97+.03*exit):1;
+  const zoom=visual?(.82+.18*ease)*(.97+.03*exit):1;
   return {x:v[0]*width*distance*(1-ease),y:v[1]*height*distance*(1-ease)+drift,scale:zoom,opacity:ease*exit,blur:visual?4*(1-ease):0};
 }
 
